@@ -1,0 +1,100 @@
+using System;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+[DefaultExecutionOrder(-100)]
+public class ZT_EnvironmentManager : MonoBehaviour
+{
+    public static ZT_EnvironmentManager Instance { get; private set; }
+
+    //distortion stage
+    [SerializeField] private int distortionStage;
+    public int DistortionStage => distortionStage;
+    public event Action<int> DistortionStageChanged;
+
+    //boss phase
+    [SerializeField] private int bossPhase;
+    public int BossPhase => bossPhase;
+    public event Action<int> BossPhaseChanged;
+
+    public event Action<string, Vector3> SpellCast;
+    public event Action BossDefeated;
+
+    [Header("Testing")]
+    [SerializeField] private Transform testSpellPoint;
+
+    void Awake()
+    {
+        if (Instance != null && Instance != this)
+        {
+            Debug.LogWarning("[Env] Duplicate EnvironmentManager, destroying this one.");
+            Destroy(this);
+            return;
+        }
+        Instance = this;
+    }
+
+    void OnDestroy()
+    {
+        if (Instance == this)
+        {
+            Instance = null;
+        }
+    }
+
+    public void SetDistortionStage(int stage)
+    {
+        stage = Mathf.Clamp(stage, 0, 4);
+        if (distortionStage == stage) return;
+        distortionStage = stage;
+        Debug.Log($"[Env] Distortion stage -> {distortionStage}");
+        DistortionStageChanged?.Invoke(distortionStage);
+    }
+
+    public void SetBossPhase(int phase)
+    {
+        phase = Mathf.Clamp(phase, 0, 3);
+        if (bossPhase == phase) return;
+        bossPhase = phase;
+        Debug.Log($"[Env] Boss phase -> {bossPhase}");
+        BossPhaseChanged?.Invoke(bossPhase);
+    }
+
+    public void TriggerSpellCast(string spellType, Vector3 position)
+    {
+        Debug.Log($"[Env] Spell cast: {spellType} at {position}");
+        SpellCast?.Invoke(spellType, position);
+    }
+
+    public void TriggerBossDefeated()
+    {
+        Debug.Log("[Env] Boss defeated");
+        BossDefeated?.Invoke();
+    }
+
+#if UNITY_EDITOR
+    void Update()
+    {
+        var kb = Keyboard.current;
+        if (kb == null) return;
+
+        // distortion stage
+        if (kb.digit1Key.wasPressedThisFrame) SetDistortionStage(1);
+        if (kb.digit2Key.wasPressedThisFrame) SetDistortionStage(2);
+        if (kb.digit3Key.wasPressedThisFrame) SetDistortionStage(3);
+        if (kb.digit4Key.wasPressedThisFrame) SetDistortionStage(4);
+        if (kb.digit0Key.wasPressedThisFrame) SetDistortionStage(0);
+
+        // Boss
+        if (kb.bKey.wasPressedThisFrame) SetBossPhase(bossPhase + 1);
+        if (kb.kKey.wasPressedThisFrame) TriggerBossDefeated();
+
+        // Spells
+        Vector3 p = testSpellPoint != null ? testSpellPoint.position : transform.position;
+        if (kb.fKey.wasPressedThisFrame) TriggerSpellCast("Fire", p);
+        if (kb.iKey.wasPressedThisFrame) TriggerSpellCast("Ice", p);
+        if (kb.lKey.wasPressedThisFrame) TriggerSpellCast("Lightning", p);
+
+    }
+#endif
+}
