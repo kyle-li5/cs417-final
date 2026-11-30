@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using System.Collections;
 
 [DefaultExecutionOrder(-100)]
 public class ZT_EnvironmentManager : MonoBehaviour
@@ -23,6 +24,13 @@ public class ZT_EnvironmentManager : MonoBehaviour
     [Header("Testing")]
     [SerializeField] private Transform testSpellPoint;
 
+    //entry
+    [Header("Entry")]
+    [SerializeField] private int startStage = 0;
+    [SerializeField] private float entryDelay = 1f;
+    private static int lastShownStage = 0;
+
+
     void Awake()
     {
         if (Instance != null && Instance != this)
@@ -33,6 +41,15 @@ public class ZT_EnvironmentManager : MonoBehaviour
         }
         Instance = this;
     }
+
+    IEnumerator Start()
+    {
+        distortionStage = lastShownStage;
+        if (startStage > lastShownStage)
+            yield return new WaitForSeconds(entryDelay);
+        SetDistortionStage(startStage);
+    }
+
 
     void OnDestroy()
     {
@@ -47,6 +64,7 @@ public class ZT_EnvironmentManager : MonoBehaviour
         stage = Mathf.Clamp(stage, 0, 4);
         if (distortionStage == stage) return;
         distortionStage = stage;
+        lastShownStage = distortionStage;
         Debug.Log($"[Env] Distortion stage -> {distortionStage}");
         DistortionStageChanged?.Invoke(distortionStage);
     }

@@ -390,6 +390,8 @@ MonoBehaviour:
   distortionStage: 0
   bossPhase: 0
   testSpellPoint: {fileID: 0}
+  startStage: 2
+  entryDelay: 1.5
 --- !u!1 &1524637332
 GameObject:
   m_ObjectHideFlags: 0

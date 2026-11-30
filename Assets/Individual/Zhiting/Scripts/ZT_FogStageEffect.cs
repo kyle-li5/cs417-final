@@ -9,6 +9,7 @@ public class ZT_FogStageEffect : MonoBehaviour
 
     [Header("Transition")]
     [SerializeField] private float transitionTime = 2f;
+
     private Coroutine running;
     void OnEnable()
     {
