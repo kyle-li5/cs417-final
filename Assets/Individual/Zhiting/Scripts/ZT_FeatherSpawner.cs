@@ -1,26 +1,52 @@
 using UnityEngine;
+using System.Collections;
 
 public class ZT_FeatherSpawner : MonoBehaviour
 {
-    [SerializeField] private ZT_FallingFeather featherPrefab;
-    [SerializeField] private int count = 40;
+    [SerializeField] private GameObject featherPrefab;
+    [SerializeField] private int count = 20;
+    [SerializeField] private float areaRadius = 30f;
+    [SerializeField] private float bottomY = 0f;
+    [SerializeField] private float topY = 60f;
 
-    [Header("Sky area (circle around this object)")]
-    [SerializeField] private float skyRadius = 30f;
-    [SerializeField] private float minHeight = 15f;
-    [SerializeField] private float maxHeight = 35f;
+    [Header("Intermittent")]
+    [SerializeField] private float minInterval = 8f;
+    [SerializeField] private float maxInterval = 20f;
+    [SerializeField] private int minBurst = 3;
+    [SerializeField] private int maxBurst = 6;
+    [SerializeField] private int maxFeathers = 80;
 
-    [Header("Landing")]
-    [SerializeField] private float arenaRadius = 20f;
-    [SerializeField] private float floorY = 0f;
-    [SerializeField] private float voidBottomY = -30f;
+    public float AreaRadius => areaRadius;
+    public float BottomY => bottomY;
+    public float TopY => topY;
 
     void Start()
     {
         for (int n = 0; n < count; n++)
+            SpawnFeather(Random.Range(bottomY, topY));
+
+        StartCoroutine(SpawnOverTime());
+    }
+
+    void SpawnFeather(float y)
+    {
+        Vector2 c = Random.insideUnitCircle * areaRadius;
+        Vector3 pos = transform.position + new Vector3(c.x, y, c.y);
+        Instantiate(featherPrefab, pos, Quaternion.identity, transform);
+    }
+
+    IEnumerator SpawnOverTime()
+    {
+        while (true)
         {
-            ZT_FallingFeather f = Instantiate(featherPrefab, transform);
-            f.Init(this, true);
+            yield return new WaitForSeconds(Random.Range(minInterval, maxInterval));
+
+            int burst = Random.Range(minBurst, maxBurst + 1);
+            for (int i = 0; i < burst; i++)
+            {
+                if (transform.childCount >= maxFeathers) break;
+                SpawnFeather(topY);
+            }
         }
     }
 }
