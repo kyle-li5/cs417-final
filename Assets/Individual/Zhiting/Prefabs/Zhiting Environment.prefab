@@ -33,6 +33,57 @@ Transform:
   - {fileID: 1601334850938128256}
   m_Father: {fileID: 258957787481051458}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &4152327554652394392
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 788880398236842815}
+  - component: {fileID: 6524088566052895910}
+  m_Layer: 0
+  m_Name: Ruins
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &788880398236842815
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4152327554652394392}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 932217644838549845}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6524088566052895910
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4152327554652394392}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b0d83a9b6e8627441941d4d4671ffc52, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ZT_RuinGenerator
+  patches: []
+  sectors: 8
+  minRange: 30
+  maxRange: 80
+  minHeight: -5
+  maxHeight: 50
+  fillChance: 0.75
 --- !u!1 &5646901483912505672
 GameObject:
   m_ObjectHideFlags: 0
@@ -446,6 +497,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 3974439248410074221}
+  - {fileID: 788880398236842815}
   m_Father: {fileID: 9115750873484577408}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &5496992661796440738
@@ -463,8 +515,11 @@ MonoBehaviour:
   distortionStage: 0
   bossPhase: 0
   testSpellPoint: {fileID: 0}
-  startStage: 0
   entryDelay: 1
+  thresholds:
+  - 0.3
+  - 0.6
+  testBestProgress: 0
 --- !u!1001 &3882677877927287957
 PrefabInstance:
   m_ObjectHideFlags: 0

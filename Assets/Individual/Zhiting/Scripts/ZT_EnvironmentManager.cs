@@ -26,8 +26,12 @@ public class ZT_EnvironmentManager : MonoBehaviour
 
     //entry
     [Header("Entry")]
-    [SerializeField] private int startStage = 0;
     [SerializeField] private float entryDelay = 1f;
+
+    [Header("Long-term progress")]
+    [SerializeField] private float[] thresholds = { 0.3f, 0.6f };
+    [SerializeField, Range(0f, 1f)] private float testBestProgress = 0f;
+    public int MaxStage => thresholds.Length + 1;
     private static int lastShownStage = 0;
 
 
@@ -44,10 +48,21 @@ public class ZT_EnvironmentManager : MonoBehaviour
 
     IEnumerator Start()
     {
+        int target = StageFromProgress(testBestProgress);
         distortionStage = lastShownStage;
-        if (startStage > lastShownStage)
+        if (target > lastShownStage)
             yield return new WaitForSeconds(entryDelay);
-        SetDistortionStage(startStage);
+        SetDistortionStage(target);
+    }
+
+    int StageFromProgress(float progress)
+    {
+        int stage = 0;
+        foreach(float t in thresholds)
+        {
+            if (progress >= t) stage++;
+        }
+        return stage;
     }
 
 
@@ -61,7 +76,7 @@ public class ZT_EnvironmentManager : MonoBehaviour
 
     public void SetDistortionStage(int stage)
     {
-        stage = Mathf.Clamp(stage, 0, 4);
+        stage = Mathf.Clamp(stage, 0, MaxStage);
         if (distortionStage == stage) return;
         distortionStage = stage;
         lastShownStage = distortionStage;
@@ -88,6 +103,7 @@ public class ZT_EnvironmentManager : MonoBehaviour
     {
         Debug.Log("[Env] Boss defeated");
         BossDefeated?.Invoke();
+        SetDistortionStage(MaxStage);
     }
 
 #if UNITY_EDITOR
@@ -100,7 +116,6 @@ public class ZT_EnvironmentManager : MonoBehaviour
         if (kb.digit1Key.wasPressedThisFrame) SetDistortionStage(1);
         if (kb.digit2Key.wasPressedThisFrame) SetDistortionStage(2);
         if (kb.digit3Key.wasPressedThisFrame) SetDistortionStage(3);
-        if (kb.digit4Key.wasPressedThisFrame) SetDistortionStage(4);
         if (kb.digit0Key.wasPressedThisFrame) SetDistortionStage(0);
 
         // Boss
