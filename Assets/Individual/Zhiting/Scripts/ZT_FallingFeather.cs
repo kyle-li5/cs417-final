@@ -12,6 +12,10 @@ public class ZT_FallingFeather : MonoBehaviour
     //frozen status
     private float swayTime;
 
+    // shockwave
+    private Vector3 pushVelocity;
+
+
     void Start()
     {
         spawner = GetComponentInParent<ZT_FeatherSpawner>();
@@ -31,6 +35,9 @@ public class ZT_FallingFeather : MonoBehaviour
         float t = swayTime * swaySpeed + phase;
         p.x += Mathf.Sin(t) * swayAmount * Time.deltaTime;
 
+        p += pushVelocity * Time.deltaTime;
+        pushVelocity *= 1f - 2f * Time.deltaTime;
+
         transform.position = p;
         transform.rotation = Quaternion.Euler(Mathf.Sin(t) * 30f, 0f, Mathf.Cos(t) * 30f);
 
@@ -40,5 +47,10 @@ public class ZT_FallingFeather : MonoBehaviour
             Vector3 center = spawner.transform.position;
             transform.position = center + new Vector3(c.x, spawner.TopY, c.y);
         }
+    }
+
+    public void Push(Vector3 velocity)
+    {
+        pushVelocity += velocity;
     }
 }

@@ -17,7 +17,7 @@ public class ZT_FogStageEffect : MonoBehaviour
         ZT_EnvironmentManager.Instance.DistortionStageChanged += OnStageChanged;
     }
 
-    void onDisEnable()
+    void OnDisable()
     {
         if (ZT_EnvironmentManager.Instance == null) return;
         ZT_EnvironmentManager.Instance.DistortionStageChanged -= OnStageChanged;

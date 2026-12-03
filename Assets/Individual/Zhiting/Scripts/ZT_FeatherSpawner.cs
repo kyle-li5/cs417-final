@@ -58,4 +58,14 @@ public class ZT_FeatherSpawner : MonoBehaviour
     {
         frozenUntil = Time.time + seconds;
     }
+
+    public void PushhAll(float strength)
+    {
+        foreach(ZT_FallingFeather f in GetComponentsInChildren<ZT_FallingFeather>())
+        {
+            Vector3 dir = f.transform.position - transform.position;
+            dir.y = 0f;
+            f.Push(dir.normalized * strength);
+        }
+    }
 }

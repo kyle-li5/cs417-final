@@ -8,12 +8,12 @@ public class ZT_EnvironmentManager : MonoBehaviour
 {
     public static ZT_EnvironmentManager Instance { get; private set; }
 
-    //distortion stage
+    [Header("Distortion stage")]
     [SerializeField] private int distortionStage;
     public int DistortionStage => distortionStage;
     public event Action<int> DistortionStageChanged;
 
-    //boss phase
+    [Header("boss phase")]
     [SerializeField] private int bossPhase;
     public int BossPhase => bossPhase;
     public event Action<int> BossPhaseChanged;
@@ -24,7 +24,7 @@ public class ZT_EnvironmentManager : MonoBehaviour
     [Header("Testing")]
     [SerializeField] private Transform testSpellPoint;
 
-    //entry
+
     [Header("Entry")]
     [SerializeField] private float entryDelay = 1f;
 
@@ -34,6 +34,9 @@ public class ZT_EnvironmentManager : MonoBehaviour
     public int MaxStage => thresholds.Length + 1;
     private static int lastShownStage = 0;
 
+
+    // play death
+    public event Action PlayerDied;
 
     void Awake()
     {
@@ -106,6 +109,12 @@ public class ZT_EnvironmentManager : MonoBehaviour
         SetDistortionStage(MaxStage);
     }
 
+    public void TriggerPlayerDied()
+    {
+        Debug.Log("[Env] Player died");
+        PlayerDied?.Invoke();
+    }
+
 #if UNITY_EDITOR
     void Update()
     {
@@ -127,6 +136,9 @@ public class ZT_EnvironmentManager : MonoBehaviour
         if (kb.fKey.wasPressedThisFrame) TriggerSpellCast("Fire", p);
         if (kb.iKey.wasPressedThisFrame) TriggerSpellCast("Ice", p);
         if (kb.lKey.wasPressedThisFrame) TriggerSpellCast("Lightning", p);
+
+        // player die
+        if (kb.dKey.wasPressedThisFrame) TriggerPlayerDied();
 
     }
 #endif
