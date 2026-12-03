@@ -9,6 +9,9 @@ public class ZT_FallingFeather : MonoBehaviour
     private ZT_FeatherSpawner spawner;
     private float phase;
 
+    //frozen status
+    private float swayTime;
+
     void Start()
     {
         spawner = GetComponentInParent<ZT_FeatherSpawner>();
@@ -18,13 +21,14 @@ public class ZT_FallingFeather : MonoBehaviour
 
     void Update()
     {
-        if (spawner == null) return;
+        if (spawner == null || spawner.IsFrozen) return;
 
         Vector3 p = transform.position;
 
         p.y -= fallSpeed * Time.deltaTime;
 
-        float t = Time.time * swaySpeed + phase;
+        swayTime += Time.deltaTime;
+        float t = swayTime * swaySpeed + phase;
         p.x += Mathf.Sin(t) * swayAmount * Time.deltaTime;
 
         transform.position = p;

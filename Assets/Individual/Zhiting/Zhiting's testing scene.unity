@@ -593,9 +593,69 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2070089396546742344, guid: 4bd6bf70c6581a441b2ce83af6b846de, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2070089396546742344, guid: 4bd6bf70c6581a441b2ce83af6b846de, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2070089396546742344, guid: 4bd6bf70c6581a441b2ce83af6b846de, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5529995906322446642, guid: 4bd6bf70c6581a441b2ce83af6b846de, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5529995906322446642, guid: 4bd6bf70c6581a441b2ce83af6b846de, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5529995906322446642, guid: 4bd6bf70c6581a441b2ce83af6b846de, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5605403949005482432, guid: 4bd6bf70c6581a441b2ce83af6b846de, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5605403949005482432, guid: 4bd6bf70c6581a441b2ce83af6b846de, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5605403949005482432, guid: 4bd6bf70c6581a441b2ce83af6b846de, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 5646901483912505672, guid: 4bd6bf70c6581a441b2ce83af6b846de, type: 3}
       propertyPath: m_Name
       value: Zhiting Environment
+      objectReference: {fileID: 0}
+    - target: {fileID: 6169899292967628791, guid: 4bd6bf70c6581a441b2ce83af6b846de, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6169899292967628791, guid: 4bd6bf70c6581a441b2ce83af6b846de, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7243676459822423917, guid: 4bd6bf70c6581a441b2ce83af6b846de, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7243676459822423917, guid: 4bd6bf70c6581a441b2ce83af6b846de, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8410618506602498690, guid: 4bd6bf70c6581a441b2ce83af6b846de, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8410618506602498690, guid: 4bd6bf70c6581a441b2ce83af6b846de, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

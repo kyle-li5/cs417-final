@@ -7,7 +7,7 @@ public class ZT_PathDrifter : MonoBehaviour
     [SerializeField] private float height = 20f;
     [SerializeField] private float waveHeight = 5f;
     [SerializeField] private int waves = 3;
-    [SerializeField] private float speed = 5f;
+    [SerializeField] private float speed = 3f;
     [SerializeField] private float startAngle = 0f;
 
     private float angle;

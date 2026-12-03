@@ -20,6 +20,10 @@ public class ZT_FeatherSpawner : MonoBehaviour
     public float BottomY => bottomY;
     public float TopY => topY;
 
+    //frozen effect
+    private float frozenUntil = 0f;
+    public bool IsFrozen => Time.time < frozenUntil;
+
     void Start()
     {
         for (int n = 0; n < count; n++)
@@ -48,5 +52,10 @@ public class ZT_FeatherSpawner : MonoBehaviour
                 SpawnFeather(topY);
             }
         }
+    }
+
+    public void FreezeAll(float seconds)
+    {
+        frozenUntil = Time.time + seconds;
     }
 }
