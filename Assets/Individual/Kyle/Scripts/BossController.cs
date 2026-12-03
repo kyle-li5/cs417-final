@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.AI;
+using System.Collections;
 
 [RequireComponent(typeof(NavMeshAgent))]
 public class BossController : MonoBehaviour, ISpellTarget
@@ -8,67 +9,211 @@ public class BossController : MonoBehaviour, ISpellTarget
     [Header("References")]
     public Transform player;
     public Animator animator;
-    public NavMeshAgent agent;
     public Transform castPoint;
+    public Renderer bossRenderer;
+    public Transform[] patrolWaypoints;
+
+    public bool playerIsDrawingSpell; // linked to spell system
+
+    [Header("Attacks")]
+    public GameObject phaseOneProjectile; // rock
+    public GameObject phaseTwoProjectile; // magic ball
+    public ParticleSystem hitParticlePrefab;
+    public ParticleSystem telegraphParticle;
 
     [Header("Stats")]
     public float maxHealth = 1000f;
     public float currentHealth;
-    public float optimalRange = 8f;
-    public bool isPhaseTwo { get; private set; }
+    public float staggerTimer = 0f;
+    public float attackCooldown = 3.5f;
 
-    // events to help interaction with boss from other scripts easier
-    public event Action<float, float> OnHealthChanged; // (currentHealth, maxHealth)
-    public event Action<ElementType, Vector3> OnElementHit;
+    [Header("Modifier Stats")]
+    public float aggroRange = 18f;
+    public float optimalMinRange = 5f;
+    public float optimalMaxRange = 10f;
+    public float baseSpeed = 3.5f;
+    public float phaseTwoSpeed = 5.5f;
+    public float enragedSpeed = 7.0f;
+    public float projectileSpeed = 12f;
+
+    [Header("Audio")]
+    public AudioClip phaseTwoClip;
+    public AudioClip enragedClip;
+    public AudioClip guardClip;
+    public AudioClip staggerClip;
+    public AudioClip stateShiftClip;
+    public AudioClip telegraphClip;
+    public AudioClip hitClip;
+
+    [Header("Flags")]
+    [SerializeField] private bool isPatrolling; // default state
+    [SerializeField] private bool isChasing; // too far
+    [SerializeField] private bool isRetreating; // too close + taking damage
+    [SerializeField] private bool isStrafing; // optimal range
+    [SerializeField] private bool isGuarding;
+    [SerializeField] private bool isPhaseTwo; // < 50% hp
+    [SerializeField] private bool isEnraged; // < 20% hp
+    [SerializeField] private bool isStaggered;
+
+    public event Action<float, float> OnHealthChanged;
     public event Action OnPhaseTwoStarted;
     public event Action OnBossDefeated;
 
-    public IBossState CurrentState { get; private set; }
+    public NavMeshAgent agent;
+    private AudioSource audioSource;
+    private int currentWaypointIndex;
+    private float strafeDirection = 1f;
+    private float strafeFlipTimer;
+    private float slowTimer;
+    private bool isAttacking;
+    private Coroutine attackRoutine;
 
-    // specific scripts corresponds to specific states. added temp states for now but commented them out to avoid errors
-    //public CautiousState CautiousState { get; private set; }
-    //public RangedAttackState RangedAttackState { get; private set; }
-
-    // will add other states
+    public event Action<ElementType, Vector3> OnElementHit;
 
     private void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
+        audioSource = GetComponent<AudioSource>();
+        audioSource.spatialBlend = 1f; // Spatialized audio
         currentHealth = maxHealth;
-
-        //CautiousState = new CautiousState(this);
-        //RangedAttackState = new RangedAttackState(this);
+        agent.speed = baseSpeed;
     }
 
     private void Start()
     {
-        //ChangeState(CautiousState);
+        if (player == null && Camera.main != null)
+        {
+            player = Camera.main.transform;
+        }
     }
 
     private void Update()
     {
-        CurrentState?.Tick(Time.deltaTime);
+        if (currentHealth <= 0f || player == null) return;
+
+        UpdateStatTrackingFlags();
+
+        if (attackCooldown > 0f && !isAttacking)
+        {
+            attackCooldown = Mathf.Max(0f, attackCooldown - Time.deltaTime);
+        }
+
+        // ice slow
+        if (slowTimer > 0f)
+        {
+            slowTimer -= Time.deltaTime;
+        }
+
+        // behaviors ranked by priority
+
+        // stagger
+        if (isStaggered)
+        {
+            agent.isStopped = true;
+            staggerTimer -= Time.deltaTime;
+            if (staggerTimer <= 0f)
+                SetFlag(ref isStaggered, false, "IsStaggered", Color.white, null);
+            return;
+        }
+
+        // attacking
+        if (isAttacking)
+        {
+            agent.isStopped = true;
+            FacePlayer(8f);
+            return;
+        }
+
+        agent.isStopped = false;
+        float dist = Vector3.Distance(transform.position, player.position);
+
+        // path following
+        if (dist > aggroRange && patrolWaypoints.Length > 0)
+        {
+            ClearCombatMovementFlags();
+            SetFlag(ref isPatrolling, true, "IsPatrolling", Color.gray, stateShiftClip);
+            FollowPatrolPath();
+            return;
+        }
+
+        SetFlag(ref isPatrolling, false, "IsPatrolling", Color.white, null);
+        FacePlayer();
+
+        // react to player spells
+        if (playerIsDrawingSpell && !isEnraged)
+        {
+            ClearCombatMovementFlags();
+            SetFlag(ref isGuarding, true, "IsGuarding", Color.cyan, guardClip);
+            agent.speed = baseSpeed * 0.4f;
+            StrafeAroundPlayer(); // Evades/guards while player draws
+            return;
+        }
+        SetFlag(ref isGuarding, false, "IsGuarding", Color.white, null);
+
+        // attack cooldown
+        if (attackCooldown <= 0f && dist <= aggroRange)
+        {
+            attackRoutine = StartCoroutine(PerformRangedAttack());
+            return;
+        }
+
+        // pathing
+        float targetSpeed = isEnraged ? enragedSpeed : (isPhaseTwo ? phaseTwoSpeed : baseSpeed);
+        agent.speed = slowTimer > 0f ? targetSpeed * 0.5f : targetSpeed;
+
+        if (isEnraged || dist > optimalMaxRange)
+        {
+            SetFlag(ref isChasing, true, "IsChasing", Color.red, stateShiftClip);
+            SetFlag(ref isRetreating, false, "IsRetreating", Color.white, null);
+            SetFlag(ref isStrafing, false, "IsStrafing", Color.white, null);
+            agent.SetDestination(player.position);
+        }
+        else if (dist < optimalMinRange)
+        {
+            SetFlag(ref isRetreating, true, "IsRetreating", Color.yellow, stateShiftClip);
+            SetFlag(ref isChasing, false, "IsChasing", Color.white, null);
+            SetFlag(ref isStrafing, false, "IsStrafing", Color.white, null);
+            RetreatFromPlayer();
+        }
+        else
+        {
+            SetFlag(ref isStrafing, true, "IsStrafing", Color.magenta, stateShiftClip);
+            SetFlag(ref isChasing, false, "IsChasing", Color.white, null);
+            SetFlag(ref isRetreating, false, "IsRetreating", Color.white, null);
+            StrafeAroundPlayer();
+        }
     }
-
-    public void ChangeState(IBossState newState)
+    private IEnumerator PerformRangedAttack()
     {
-        if (CurrentState == newState) return;
+        isAttacking = true;
+        ClearCombatMovementFlags();
 
-        if (CurrentState != null)
+        // windup/indicator time to attack
+        float telegraphTime = isPhaseTwo ? 0.9f : 1.3f;
+        if (animator != null) animator.SetTrigger("CastRanged");
+        if (telegraphClip != null) audioSource.PlayOneShot(telegraphClip);
+        if (telegraphParticle != null) telegraphParticle.Play();
+
+        yield return new WaitForSeconds(telegraphTime);
+
+        // spawn projectile
+        GameObject prefab = (isPhaseTwo && phaseTwoProjectile != null) ? phaseTwoProjectile : phaseOneProjectile;
+        if (prefab != null)
         {
-            CurrentState.Exit();
-            if (!string.IsNullOrEmpty(CurrentState.StateFlagName))
-                animator.SetBool(CurrentState.StateFlagName, false);
+            Transform spawn = castPoint != null ? castPoint : transform;
+            GameObject proj = Instantiate(prefab, spawn.position, Quaternion.identity);
+
+            Vector3 dir = (player.position - spawn.position).normalized;
+            if (proj.TryGetComponent<Rigidbody>(out Rigidbody rb))
+                rb.linearVelocity = dir * projectileSpeed;
         }
 
-        CurrentState = newState;
+        // recovery time
+        float recoveryTime = isPhaseTwo ? 1.3f : 1.8f;
+        yield return new WaitForSeconds(recoveryTime);
 
-        if (CurrentState != null)
-        {
-            if (!string.IsNullOrEmpty(CurrentState.StateFlagName))
-                animator.SetBool(CurrentState.StateFlagName, true);
-            CurrentState.Enter();
-        }
+        attackCooldown = isPhaseTwo ? 2.2f : 3.5f;
+        isAttacking = false;
     }
 
     public void TakeSpellDamage(float amount, ElementType element, Vector3 hitPoint)
@@ -77,24 +222,122 @@ public class BossController : MonoBehaviour, ISpellTarget
 
         currentHealth = Mathf.Max(0f, currentHealth - amount);
         OnHealthChanged?.Invoke(currentHealth, maxHealth);
-        OnElementHit?.Invoke(element, hitPoint);
 
-        HandleElementalReaction(element);
+        if (hitClip != null) audioSource.PlayOneShot(hitClip);
+        if (hitParticlePrefab != null)
+            Instantiate(hitParticlePrefab, hitPoint, Quaternion.identity);
+
+        switch (element)
+        {
+            case ElementType.Fire:
+                if (animator != null) animator.SetTrigger("HitFire");
+                break;
+            case ElementType.Ice:
+                slowTimer = 3.0f;
+                if (animator != null) animator.SetTrigger("HitIce");
+                break;
+            case ElementType.Lightning:
+                TriggerStagger(2.0f);
+                break;
+            case ElementType.Earth:
+                if (animator != null) animator.SetTrigger("HitHeavy");
+                break;
+        }
 
         if (currentHealth <= 0f)
         {
+            if (attackRoutine != null) StopCoroutine(attackRoutine);
             OnBossDefeated?.Invoke();
-            Destroy(gameObject, 3f);
-            return;
+            Destroy(gameObject, 2f);
+        }
+    }
+
+    private void TriggerStagger(float duration)
+    {
+        if (attackRoutine != null) StopCoroutine(attackRoutine);
+        isAttacking = false;
+        staggerTimer = duration;
+        SetFlag(ref isStaggered, true, "IsStaggered", Color.blue, staggerClip);
+    }
+
+    public void SetPlayerDrawingSpell(bool isDrawing) => playerIsDrawingSpell = isDrawing;
+
+    private void UpdateStatTrackingFlags()
+    {
+        float hpRatio = currentHealth / maxHealth;
+
+        if (!isPhaseTwo && hpRatio <= 0.5f)
+        {
+            SetFlag(ref isPhaseTwo, true, "IsPhaseTwo", new Color(1f, 0.4f, 0f), phaseTwoClip);
+            OnPhaseTwoStarted?.Invoke();
         }
 
-        if (!isPhaseTwo && currentHealth <= maxHealth * 0.5f)
+        if (!isEnraged && hpRatio <= 0.2f)
+            SetFlag(ref isEnraged, true, "IsEnraged", Color.red, enragedClip);
+    }
+
+    private void FollowPatrolPath()
+    {
+        agent.SetDestination(patrolWaypoints[currentWaypointIndex].position);
+        if (!agent.pathPending && agent.remainingDistance < 1.0f)
+            currentWaypointIndex = (currentWaypointIndex + 1) % patrolWaypoints.Length;
+    }
+
+    private void RetreatFromPlayer()
+    {
+        Vector3 awayDir = (transform.position - player.position).normalized;
+        Vector3 targetPos = transform.position + awayDir * 4f;
+        if (NavMesh.SamplePosition(targetPos, out NavMeshHit hit, 4f, NavMesh.AllAreas))
+            agent.SetDestination(hit.position);
+    }
+
+    private void StrafeAroundPlayer()
+    {
+        strafeFlipTimer -= Time.deltaTime;
+        if (strafeFlipTimer <= 0f)
         {
-            isPhaseTwo = true;
-            animator.SetBool("IsPhaseTwo", true);
-            OnPhaseTwoStarted?.Invoke();
-            // ChangeState(PhaseTwoTransitionState);
+            strafeDirection *= -1f;
+            strafeFlipTimer = UnityEngine.Random.Range(2f, 4f);
         }
+
+        Vector3 toPlayer = (player.position - transform.position).normalized;
+        Vector3 sideDir = Vector3.Cross(Vector3.up, toPlayer) * strafeDirection;
+        Vector3 targetPos = transform.position + sideDir * 4f;
+        if (NavMesh.SamplePosition(targetPos, out NavMeshHit hit, 4f, NavMesh.AllAreas))
+            agent.SetDestination(hit.position);
+    }
+
+    // may replace with specific turning animations later
+    private void FacePlayer(float turnSpeed = 6f)
+    {
+        Vector3 dir = (player.position - transform.position).normalized;
+        dir.y = 0f;
+        if (dir != Vector3.zero)
+        {
+            transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(dir), turnSpeed * Time.deltaTime);
+        }
+    }
+
+    private void SetFlag(ref bool flag, bool value, string animBool, Color cueColor, AudioClip clip)
+    {
+        if (flag == value) return;
+        flag = value;
+
+        if (animator != null && !string.IsNullOrEmpty(animBool))
+            animator.SetBool(animBool, value);
+
+        if (value)
+        {
+            if (bossRenderer != null) bossRenderer.material.color = cueColor;
+            if (clip != null) audioSource.PlayOneShot(clip);
+        }
+    }
+
+    private void ClearCombatMovementFlags()
+    {
+        SetFlag(ref isChasing, false, "IsChasing", Color.white, null);
+        SetFlag(ref isRetreating, false, "IsRetreating", Color.white, null);
+        SetFlag(ref isStrafing, false, "IsStrafing", Color.white, null);
     }
 
     private void HandleElementalReaction(ElementType element)
@@ -114,18 +357,6 @@ public class BossController : MonoBehaviour, ISpellTarget
             case ElementType.Earth:
                 animator.SetTrigger("HitHeavy");
                 break;
-        }
-    }
-
-    // may replace with specific turning animations later
-    public void FacePlayer(float turnSpeed = 5f)
-    {
-        Vector3 dir = (player.position - transform.position).normalized;
-        dir.y = 0f;
-        if (dir != Vector3.zero)
-        {
-            Quaternion targetRot = Quaternion.LookRotation(dir);
-            transform.rotation = Quaternion.Slerp(transform.rotation, targetRot, turnSpeed * Time.deltaTime);
         }
     }
 }
