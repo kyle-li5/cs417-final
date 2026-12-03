@@ -30,6 +30,8 @@ namespace Mason
         [SerializeField] private bool testMode = true;
         [SerializeField] private float testSpeed = 1f;
 
+        [SerializeField] private bool unlockAllSpells = true;
+
         private readonly List<Vector3> points = new List<Vector3>();
         private Dictionary<string, List<Vector3>> templates;
         private bool isDrawing;
@@ -44,6 +46,40 @@ namespace Mason
             };
         }
 
+        private void AddTestSpells()
+        {
+            var dictionary = SpellDictionary.Instance;
+
+            if (dictionary == null)
+                return;
+
+            var field = typeof(SpellDictionary).GetField(
+                "spells",
+                System.Reflection.BindingFlags.NonPublic |
+                System.Reflection.BindingFlags.Instance
+            );
+
+            var spells = (Dictionary<string, (bool unlocked, bool persistant)>)
+                field.GetValue(dictionary);
+
+            spells["Fireball"] = (true, false);
+            spells["Teleport"] = (true, false);
+            spells["Shockwave"] = (true, false);
+
+            Debug.Log("Test spells registered!");
+        }
+
+
+        private void Start()
+        {
+            if (testMode)
+                AddTestSpells();
+            if (unlockAllSpells && SpellDictionary.Instance != null)
+            {
+                SpellDictionary.Instance.setAll(true);
+                Debug.Log("Testing mode: All non-persistent spells unlocked!");
+            }
+        }
         private void OnEnable()
         {
             drawAction.action?.Enable();
