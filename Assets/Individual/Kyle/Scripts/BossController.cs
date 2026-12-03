@@ -57,6 +57,7 @@ public class BossController : MonoBehaviour, ISpellTarget
 
     public event Action<float, float> OnHealthChanged;
     public event Action OnPhaseTwoStarted;
+    public event Action OnEnragedStarted;
     public event Action OnBossDefeated;
 
     public NavMeshAgent agent;
@@ -222,6 +223,7 @@ public class BossController : MonoBehaviour, ISpellTarget
 
         currentHealth = Mathf.Max(0f, currentHealth - amount);
         OnHealthChanged?.Invoke(currentHealth, maxHealth);
+        OnElementHit?.Invoke(element, hitPoint);
 
         if (hitClip != null) audioSource.PlayOneShot(hitClip);
         if (hitParticlePrefab != null)
@@ -273,7 +275,10 @@ public class BossController : MonoBehaviour, ISpellTarget
         }
 
         if (!isEnraged && hpRatio <= 0.2f)
+        {
             SetFlag(ref isEnraged, true, "IsEnraged", Color.red, enragedClip);
+            OnEnragedStarted?.Invoke();
+        }
     }
 
     private void FollowPatrolPath()
@@ -338,25 +343,5 @@ public class BossController : MonoBehaviour, ISpellTarget
         SetFlag(ref isChasing, false, "IsChasing", Color.white, null);
         SetFlag(ref isRetreating, false, "IsRetreating", Color.white, null);
         SetFlag(ref isStrafing, false, "IsStrafing", Color.white, null);
-    }
-
-    private void HandleElementalReaction(ElementType element)
-    {
-        switch (element)
-        {
-            case ElementType.Fire:
-                animator.SetTrigger("HitFire");
-                break;
-            case ElementType.Ice:
-                animator.SetTrigger("HitIce");
-                agent.speed = 2.0f;
-                break;
-            case ElementType.Lightning:
-                animator.SetTrigger("Stagger");
-                break;
-            case ElementType.Earth:
-                animator.SetTrigger("HitHeavy");
-                break;
-        }
     }
 }
