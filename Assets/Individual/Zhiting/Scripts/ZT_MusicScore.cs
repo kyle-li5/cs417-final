@@ -6,7 +6,7 @@ public class ZT_MusicScore : MonoBehaviour
     [SerializeField] private AudioClip[] stageTracks;
     [SerializeField] private AudioSource sourceA;
     [SerializeField] private AudioSource sourceB;
-    [SerializeField] private float fadeTime = 3f;
+    [SerializeField] private float fadeTime = 2f;
     [SerializeField] private float volume = 1f;
 
     private AudioSource current;
