@@ -1,17 +1,31 @@
 
 using System.Collections.Generic;
+using System.Reflection;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using Rowland;
 
 namespace Mason
 {
+    [System.Serializable]
+    public class SpellDefinition
+    {
+        public string spellName;
+        public GameObject prefab;
+        public List<Vector3> points = new List<Vector3>();
+    }
+
     public class GestureRecognizer : MonoBehaviour
     {
         [Header("References")]
         [SerializeField] private Transform controller;
         [SerializeField] private InputActionProperty drawAction;
         [SerializeField] private LineRenderer lineRenderer;
+        [SerializeField] private Transform spawnPoint;
+
+        [Header("Spells")]
+        [SerializeField] private List<SpellDefinition> spells =
+            new List<SpellDefinition>();
 
         [Header("Drawing")]
         [SerializeField] private float minPointDistance = 0.01f;
@@ -20,66 +34,55 @@ namespace Mason
         [SerializeField] private int sampleCount = 64;
         [SerializeField] private float recognitionThreshold = 0.25f;
 
-        [Header("Spell Prefabs")]
-        [SerializeField] private GameObject fireballPrefab;
-        [SerializeField] private GameObject teleportPrefab;
-        [SerializeField] private GameObject shockwavePrefab;
-        [SerializeField] private Transform spawnPoint;
-
         [Header("Testing")]
         [SerializeField] private bool testMode = true;
         [SerializeField] private float testSpeed = 1f;
-
         [SerializeField] private bool unlockAllSpells = true;
 
         private readonly List<Vector3> points = new List<Vector3>();
+
         private Dictionary<string, List<Vector3>> templates;
         private bool isDrawing;
 
         private void Awake()
         {
-            templates = new Dictionary<string, List<Vector3>>
+            templates = new Dictionary<string, List<Vector3>>();
+
+            foreach (SpellDefinition spell in spells)
             {
-                { "Fireball", Normalize(CreateCircle()) },
-                { "Teleport", Normalize(CreateTriangle()) },
-                { "Shockwave", Normalize(CreateZigzag()) }
-            };
+                if (string.IsNullOrWhiteSpace(spell.spellName) ||
+                    spell.points == null ||
+                    spell.points.Count < 2)
+                {
+                    continue;
+                }
+
+                if (templates.ContainsKey(spell.spellName))
+                {
+                    Debug.LogWarning(
+                        $"Duplicate spell name: {spell.spellName}");
+                    continue;
+                }
+
+                templates.Add(
+                    spell.spellName,
+                    Normalize(spell.points)
+                );
+            }
         }
-
-        private void AddTestSpells()
-        {
-            var dictionary = SpellDictionary.Instance;
-
-            if (dictionary == null)
-                return;
-
-            var field = typeof(SpellDictionary).GetField(
-                "spells",
-                System.Reflection.BindingFlags.NonPublic |
-                System.Reflection.BindingFlags.Instance
-            );
-
-            var spells = (Dictionary<string, (bool unlocked, bool persistant)>)
-                field.GetValue(dictionary);
-
-            spells["Fireball"] = (true, false);
-            spells["Teleport"] = (true, false);
-            spells["Shockwave"] = (true, false);
-
-            Debug.Log("Test spells registered!");
-        }
-
 
         private void Start()
         {
             if (testMode)
                 AddTestSpells();
-            if (unlockAllSpells && SpellDictionary.Instance != null)
+
+            if (unlockAllSpells &&
+                SpellDictionary.Instance != null)
             {
                 SpellDictionary.Instance.setAll(true);
-                Debug.Log("Testing mode: All non-persistent spells unlocked!");
             }
         }
+
         private void OnEnable()
         {
             drawAction.action?.Enable();
@@ -101,9 +104,7 @@ namespace Mason
             TestMovement();
 
             if (isDrawing)
-            {
                 RecordPoint();
-            }
 
             if (drawAction.action != null &&
                 drawAction.action.WasReleasedThisFrame())
@@ -114,10 +115,17 @@ namespace Mason
 
         private void StartDrawing()
         {
+            if (controller == null || lineRenderer == null)
+            {
+                Debug.LogWarning(
+                    "Missing controller or LineRenderer.");
+                return;
+            }
+
             points.Clear();
             lineRenderer.positionCount = 0;
-            isDrawing = true;
 
+            isDrawing = true;
             RecordPoint();
 
             Debug.Log("Started drawing");
@@ -131,8 +139,9 @@ namespace Mason
             Vector3 position = controller.position;
 
             if (points.Count > 0 &&
-                Vector3.Distance(points[points.Count - 1], position)
-                    < minPointDistance)
+                Vector3.Distance(
+                    points[points.Count - 1],
+                    position) < minPointDistance)
             {
                 return;
             }
@@ -161,6 +170,12 @@ namespace Mason
 
         private void RecognizeGesture()
         {
+            if (templates.Count == 0)
+            {
+                Debug.LogWarning("No valid spell templates!");
+                return;
+            }
+
             List<Vector3> normalized = Normalize(points);
 
             string bestSpell = null;
@@ -168,7 +183,10 @@ namespace Mason
 
             foreach (var template in templates)
             {
-                float distance = GestureDistance(normalized, template.Value);
+                float distance = GestureDistance(
+                    normalized,
+                    template.Value
+                );
 
                 if (distance < bestDistance)
                 {
@@ -177,34 +195,98 @@ namespace Mason
                 }
             }
 
-            if (bestDistance <= recognitionThreshold)
+            if (bestSpell != null &&
+                bestDistance <= recognitionThreshold)
             {
-                Debug.Log($"Recognized: {bestSpell} (distance: {bestDistance:F3})");
+                Debug.Log(
+                    $"Recognized: {bestSpell} " +
+                    $"(distance: {bestDistance:F3})"
+                );
+
                 SpawnSpell(bestSpell);
             }
             else
             {
-                Debug.Log($"Unknown gesture (closest: {bestSpell}, distance: {bestDistance:F3})");
+                Debug.Log(
+                    $"Unknown gesture " +
+                    $"(closest: {bestSpell}, " +
+                    $"distance: {bestDistance:F3})"
+                );
             }
         }
 
-        private float GestureDistance(List<Vector3> a, List<Vector3> b)
+        private void SpawnSpell(string spellName)
+        {
+            if (SpellDictionary.Instance == null)
+            {
+                Debug.LogWarning(
+                    "No SpellDictionary in the scene!");
+                return;
+            }
+
+            if (!SpellDictionary.Instance.isUnlocked(spellName))
+            {
+                Debug.Log($"{spellName} is locked!");
+                return;
+            }
+
+            SpellDefinition definition =
+                spells.Find(s => s.spellName == spellName);
+
+            if (definition == null || definition.prefab == null)
+            {
+                Debug.LogWarning(
+                    $"Missing prefab for {spellName}");
+                return;
+            }
+
+            if (spawnPoint == null)
+            {
+                Debug.LogWarning("Missing spawn point!");
+                return;
+            }
+
+            GameObject spawned = Instantiate(
+                definition.prefab,
+                spawnPoint.position,
+                spawnPoint.rotation
+            );
+
+            // Let the spawned spell initialize itself.
+            // A spell can optionally implement:
+            // public void AttachToHand(Transform hand)
+            if (controller != null)
+            {
+                spawned.SendMessage(
+                    "AttachToHand",
+                    controller,
+                    SendMessageOptions.DontRequireReceiver
+                );
+            }
+
+            Debug.Log($"Spawned {spellName}");
+        }
+
+        private float GestureDistance(
+            List<Vector3> a,
+            List<Vector3> b)
         {
             float total = 0f;
 
             for (int i = 0; i < a.Count; i++)
-            {
                 total += Vector3.Distance(a[i], b[i]);
-            }
 
             return total / a.Count;
         }
 
         private List<Vector3> Normalize(List<Vector3> input)
         {
-            List<Vector3> result = Resample(input, sampleCount);
+            List<Vector3> result =
+                Resample(input, Mathf.Max(2, sampleCount));
 
-            // Center gesture around the origin.
+            if (result.Count == 0)
+                return result;
+
             Vector3 center = Vector3.zero;
 
             foreach (Vector3 point in result)
@@ -215,11 +297,13 @@ namespace Mason
             for (int i = 0; i < result.Count; i++)
                 result[i] -= center;
 
-            // Normalize size while preserving proportions.
             float maxDistance = 0f;
 
             foreach (Vector3 point in result)
-                maxDistance = Mathf.Max(maxDistance, point.magnitude);
+                maxDistance = Mathf.Max(
+                    maxDistance,
+                    point.magnitude
+                );
 
             if (maxDistance > 0.0001f)
             {
@@ -230,7 +314,9 @@ namespace Mason
             return result;
         }
 
-        private List<Vector3> Resample(List<Vector3> input, int count)
+        private List<Vector3> Resample(
+            List<Vector3> input,
+            int count)
         {
             List<Vector3> result = new List<Vector3>();
 
@@ -245,13 +331,18 @@ namespace Mason
                 return result;
             }
 
-            // Compute cumulative path lengths.
             List<float> lengths = new List<float> { 0f };
 
             for (int i = 1; i < input.Count; i++)
             {
-                float distance = Vector3.Distance(input[i - 1], input[i]);
-                lengths.Add(lengths[i - 1] + distance);
+                float distance = Vector3.Distance(
+                    input[i - 1],
+                    input[i]
+                );
+
+                lengths.Add(
+                    lengths[i - 1] + distance
+                );
             }
 
             float totalLength = lengths[lengths.Count - 1];
@@ -268,100 +359,36 @@ namespace Mason
 
             for (int i = 0; i < count; i++)
             {
-                float target = totalLength * i / (count - 1);
+                float target =
+                    totalLength * i / (count - 1);
 
                 while (segment < input.Count - 2 &&
-                    lengths[segment + 1] < target)
+                       lengths[segment + 1] < target)
                 {
                     segment++;
                 }
 
-                float segmentLength = lengths[segment + 1] - lengths[segment];
+                float segmentLength =
+                    lengths[segment + 1] - lengths[segment];
 
                 float t = segmentLength > 0.0001f
-                    ? (target - lengths[segment]) / segmentLength
+                    ? (target - lengths[segment]) /
+                      segmentLength
                     : 0f;
 
-                result.Add(Vector3.Lerp(input[segment], input[segment + 1], t));
+                result.Add(Vector3.Lerp(
+                    input[segment],
+                    input[segment + 1],
+                    t
+                ));
             }
 
             return result;
         }
 
-        private List<Vector3> CreateCircle()
-        {
-            // Fireball: Up, then Right
-            return new List<Vector3>
-            {
-                new Vector3(0, 0, 0),
-                new Vector3(0, 1, 0),
-                new Vector3(1, 1, 0)
-            };
-        }
-
-        private List<Vector3> CreateTriangle()
-        {
-            // Teleport: Right, then Down
-            return new List<Vector3>
-            {
-                new Vector3(0, 0, 0),
-                new Vector3(1, 0, 0),
-                new Vector3(1, -1, 0)
-            };
-        }
-
-        private List<Vector3> CreateZigzag()
-        {
-            // Shockwave: Up, then diagonally down-right
-            return new List<Vector3>
-            {
-                new Vector3(0, 0, 0),
-                new Vector3(0, 1, 0),
-                new Vector3(1, 0, 0)
-            };
-        }
-
-        private void SpawnSpell(string spellName)
-        {
-            if (SpellDictionary.Instance == null)
-            {
-                Debug.LogWarning("No SpellDictionary found in the scene!");
-                return;
-            }
-
-            if (!SpellDictionary.Instance.isUnlocked(spellName))
-            {
-                Debug.Log($"{spellName} is locked!");
-                return;
-            }
-
-            GameObject prefab = spellName switch
-            {
-                "Fireball" => fireballPrefab,
-                "Teleport" => teleportPrefab,
-                "Shockwave" => shockwavePrefab,
-                _ => null
-            };
-
-            if (prefab == null)
-            {
-                Debug.LogWarning($"No prefab assigned for {spellName}");
-                return;
-            }
-
-            if (spawnPoint == null)
-            {
-                Debug.LogWarning("No spell spawn point assigned!");
-                return;
-            }
-
-            Instantiate(prefab, spawnPoint.position, spawnPoint.rotation);
-        }
-
-
         private void TestMovement()
         {
-            if (!testMode || !isDrawing || controller == null)
+            if (!testMode || controller == null)
                 return;
 
             Keyboard keyboard = Keyboard.current;
@@ -369,18 +396,122 @@ namespace Mason
             if (keyboard == null)
                 return;
 
-            float x = (keyboard.dKey.isPressed ? 1f : 0f)
-                    - (keyboard.aKey.isPressed ? 1f : 0f);
+            float x =
+                (keyboard.dKey.isPressed ||
+                 keyboard.rightArrowKey.isPressed ? 1f : 0f)
+                -
+                (keyboard.aKey.isPressed ||
+                 keyboard.leftArrowKey.isPressed ? 1f : 0f);
 
-            float y = (keyboard.wKey.isPressed ? 1f : 0f)
-                    - (keyboard.sKey.isPressed ? 1f : 0f);
+            float y =
+                (keyboard.wKey.isPressed ||
+                 keyboard.upArrowKey.isPressed ? 1f : 0f)
+                -
+                (keyboard.sKey.isPressed ||
+                 keyboard.downArrowKey.isPressed ? 1f : 0f);
 
-            float z = (keyboard.eKey.isPressed ? 1f : 0f)
-                    - (keyboard.qKey.isPressed ? 1f : 0f);
+            float z =
+                (keyboard.eKey.isPressed ? 1f : 0f)
+                -
+                (keyboard.qKey.isPressed ? 1f : 0f);
 
-            Vector3 movement = new Vector3(x, y, z).normalized;
+            Vector3 movement =
+                new Vector3(x, y, z).normalized;
 
-            controller.position += movement * testSpeed * Time.deltaTime;
+            controller.position +=
+                movement * testSpeed * Time.deltaTime;
+        }
+
+        private void AddTestSpells()
+        {
+            SpellDictionary dictionary =
+                SpellDictionary.Instance;
+
+            if (dictionary == null)
+                return;
+
+            // Temporary testing workaround.
+            // Rowland's dictionary does not currently
+            // expose a public method for adding spells.
+            FieldInfo field = typeof(SpellDictionary).GetField(
+                "spells",
+                BindingFlags.NonPublic |
+                BindingFlags.Instance
+            );
+
+            if (field == null)
+            {
+                Debug.LogWarning(
+                    "Could not access SpellDictionary field.");
+                return;
+            }
+
+            var registeredSpells = field.GetValue(dictionary)
+                as Dictionary<string, (bool unlocked, bool persistant)>;
+
+            if (registeredSpells == null)
+                return;
+
+            foreach (SpellDefinition spell in spells)
+            {
+                if (string.IsNullOrWhiteSpace(spell.spellName))
+                    continue;
+
+                registeredSpells[spell.spellName] =
+                    (true, false);
+            }
+
+            Debug.Log("Test spells registered!");
+        }
+
+        [ContextMenu("Populate Example Spells")]
+        private void PopulateExampleSpells()
+        {
+            if (spells == null)
+                spells = new List<SpellDefinition>();
+
+            if (spells.Count > 0)
+            {
+                Debug.LogWarning(
+                    "Spell list is not empty. " +
+                    "Examples were not added.");
+                return;
+            }
+
+            spells.Add(new SpellDefinition
+            {
+                spellName = "Fireball",
+                points = new List<Vector3>
+                {
+                    new Vector3(0, 0, 0),
+                    new Vector3(0, 1, 0),
+                    new Vector3(1, 1, 0)
+                }
+            });
+
+            spells.Add(new SpellDefinition
+            {
+                spellName = "Teleport",
+                points = new List<Vector3>
+                {
+                    new Vector3(0, 0, 0),
+                    new Vector3(1, 0, 0),
+                    new Vector3(1, -1, 0)
+                }
+            });
+
+            spells.Add(new SpellDefinition
+            {
+                spellName = "Shockwave",
+                points = new List<Vector3>
+                {
+                    new Vector3(0, 0, 0),
+                    new Vector3(0, 1, 0),
+                    new Vector3(1, 0, 0)
+                }
+            });
+
+            Debug.Log("Example spell patterns added.");
         }
     }
 }

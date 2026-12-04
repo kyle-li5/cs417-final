@@ -40,8 +40,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7539216634480158486}
-  - component: {fileID: 3480993948911018671}
-  - component: {fileID: 4625069954930790228}
+  - component: {fileID: 4662989399977865813}
+  - component: {fileID: 293880119326419773}
   m_Layer: 0
   m_Name: GestureRecognizer
   m_TagString: Untagged
@@ -64,7 +64,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 7034707259254572633}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &3480993948911018671
+--- !u!114 &4662989399977865813
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -106,13 +106,34 @@ MonoBehaviour:
       m_Flags: 0
       m_Priority: 0
     m_Reference: {fileID: 0}
-  lineRenderer: {fileID: 4625069954930790228}
+  lineRenderer: {fileID: 293880119326419773}
+  spawnPoint: {fileID: 0}
+  spells:
+  - spellName: Fireball
+    prefab: {fileID: 1375849942177614938, guid: d56428fbf2b66f647900dec2a21db098, type: 3}
+    points:
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 1, z: 0}
+    - {x: 1, y: 1, z: 0}
+  - spellName: Teleport
+    prefab: {fileID: 0}
+    points:
+    - {x: 0, y: 0, z: 0}
+    - {x: 1, y: 0, z: 0}
+    - {x: 1, y: -1, z: 0}
+  - spellName: Shockwave
+    prefab: {fileID: 0}
+    points:
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 1, z: 0}
+    - {x: 1, y: 0, z: 0}
   minPointDistance: 0.01
   sampleCount: 64
   recognitionThreshold: 0.25
   testMode: 1
   testSpeed: 1
---- !u!120 &4625069954930790228
+  unlockAllSpells: 1
+--- !u!120 &293880119326419773
 LineRenderer:
   serializedVersion: 3
   m_ObjectHideFlags: 0
