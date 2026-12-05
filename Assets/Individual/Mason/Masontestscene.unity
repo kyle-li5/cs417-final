@@ -183,6 +183,11 @@ PrefabInstance:
       addedObject: {fileID: 1500196495}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
+--- !u!4 &428590623 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1767192434, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
+  m_PrefabInstance: {fileID: 44087876}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &619811636
 GameObject:
   m_ObjectHideFlags: 0
@@ -431,14 +436,46 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 293880119326419773, guid: fa8336d06ca97654589b82a89eaa041b, type: 3}
+      propertyPath: m_Parameters.alignment
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4662989399977865813, guid: fa8336d06ca97654589b82a89eaa041b, type: 3}
+      propertyPath: head
+      value: 
+      objectReference: {fileID: 428590623}
+    - target: {fileID: 4662989399977865813, guid: fa8336d06ca97654589b82a89eaa041b, type: 3}
+      propertyPath: testMode
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4662989399977865813, guid: fa8336d06ca97654589b82a89eaa041b, type: 3}
       propertyPath: controller
       value: 
       objectReference: {fileID: 1378487013}
     - target: {fileID: 4662989399977865813, guid: fa8336d06ca97654589b82a89eaa041b, type: 3}
+      propertyPath: playerRoot
+      value: 
+      objectReference: {fileID: 1499132587}
+    - target: {fileID: 4662989399977865813, guid: fa8336d06ca97654589b82a89eaa041b, type: 3}
       propertyPath: spawnPoint
       value: 
       objectReference: {fileID: 1378487013}
+    - target: {fileID: 4662989399977865813, guid: fa8336d06ca97654589b82a89eaa041b, type: 3}
+      propertyPath: lineRenderer
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 4662989399977865813, guid: fa8336d06ca97654589b82a89eaa041b, type: 3}
+      propertyPath: controllerTip
+      value: 
+      objectReference: {fileID: 1378487013}
+    - target: {fileID: 4662989399977865813, guid: fa8336d06ca97654589b82a89eaa041b, type: 3}
+      propertyPath: strokeMaterial
+      value: 
+      objectReference: {fileID: 2100000, guid: 14eda14160dfb7949a469b858295148b, type: 2}
+    - target: {fileID: 4662989399977865813, guid: fa8336d06ca97654589b82a89eaa041b, type: 3}
+      propertyPath: tipForwardOffset
+      value: 0.5
+      objectReference: {fileID: 0}
     - target: {fileID: 7034707259254572633, guid: fa8336d06ca97654589b82a89eaa041b, type: 3}
       propertyPath: m_LocalPosition.x
       value: -3.25041
@@ -483,7 +520,8 @@ PrefabInstance:
       propertyPath: m_Name
       value: SpellSystem
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 293880119326419773, guid: fa8336d06ca97654589b82a89eaa041b, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
