@@ -474,7 +474,7 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: 14eda14160dfb7949a469b858295148b, type: 2}
     - target: {fileID: 4662989399977865813, guid: fa8336d06ca97654589b82a89eaa041b, type: 3}
       propertyPath: tipForwardOffset
-      value: 0.5
+      value: 0.28
       objectReference: {fileID: 0}
     - target: {fileID: 7034707259254572633, guid: fa8336d06ca97654589b82a89eaa041b, type: 3}
       propertyPath: m_LocalPosition.x

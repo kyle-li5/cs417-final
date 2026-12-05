@@ -24,8 +24,6 @@ namespace Mason
         [SerializeField] private Transform controllerTip; // Optional: child placed at the casting tip
         [SerializeField] private Transform head;          // XR Main Camera
         [SerializeField] private Transform spawnPoint;
-        // Kept only to disable any old trail when migrating the prefab.
-        [SerializeField] private LineRenderer lineRenderer;
 
         [Header("Stable Stroke Particles")]
         [SerializeField] private ParticleSystem strokeParticles;
@@ -33,14 +31,21 @@ namespace Mason
         [SerializeField, Min(0.002f)] private float strokeSpacing = 0.009f;
         [SerializeField, Min(0.002f)] private float strokeSize = 0.018f;
         [SerializeField, Min(1f)] private float strokeLifetime = 30f;
-        [SerializeField, Min(100)] private int maxStrokeParticles = 4000;
+        [SerializeField, Min(100)] private int maxStrokeParticles = 2000;
         [SerializeField] private InputActionProperty drawAction;
+
+        [Header("Magical Stroke Movement")]
+        [SerializeField] private bool magicalDrift = true;
+        [SerializeField, Range(0f, 0.05f)] private float driftRadius = 0.012f;
+        [SerializeField, Range(0.1f, 5f)] private float driftSpeed = 1.4f;
+        [SerializeField] private bool shimmer = true;
+        [SerializeField, Range(0f, 0.5f)] private float shimmerAmount = 0.15f;
 
         [Header("Spells")]
         [SerializeField] private List<SpellDefinition> spells = new List<SpellDefinition>();
 
         [Header("Drawing")]
-        [SerializeField, Min(0f)] private float tipForwardOffset = 0.18f;
+        [SerializeField, Min(0f)] private float tipForwardOffset = 0.28f;
         [SerializeField, Min(0.001f)] private float minPointDistance = 0.01f;
 
         [Header("Recognition")]
@@ -77,12 +82,23 @@ namespace Mason
         private Vector3 lastStrokePoint;
         private bool hasStrokePoint;
 
+        // Every particle keeps its original WORLD position. Visual movement is
+        // a small sinusoidal displacement around that immutable anchor.
+        private struct StrokeAnchor
+        {
+            public Vector3 position;
+            public float phase;
+            public float baseSize;
+        }
+
+        private readonly Dictionary<uint, StrokeAnchor> strokeAnchors =
+            new Dictionary<uint, StrokeAnchor>();
+        private ParticleSystem.Particle[] particleBuffer;
+        private uint nextParticleId = 1;
+        private GameObject ownedParticleHost;
+
         private void Awake()
         {
-            // Old camera-facing ribbons can look unstable in VR.
-            if (lineRenderer != null)
-                lineRenderer.enabled = false;
-
             SetupStrokeParticles();
             RebuildTemplates();
         }
@@ -118,12 +134,19 @@ namespace Mason
                 EndDrawing();
         }
 
+        private void LateUpdate()
+        {
+            AnimateStrokeParticles();
+        }
+
         private Vector3 TipPosition()
         {
-            if (controllerTip != null)
-                return controllerTip.position;
+            Transform tip = controllerTip != null ? controllerTip : controller;
+            if (tip == null) return transform.position;
 
-            return controller.position + controller.forward * tipForwardOffset;
+            // Offset always applies, even when a Controller Tip is assigned.
+            // The tip's local +Z is the drawing ray direction.
+            return tip.position + tip.forward * tipForwardOffset;
         }
 
         private void BeginDrawing()
@@ -137,6 +160,8 @@ namespace Mason
             worldPoints.Clear();
             projectedPoints.Clear();
             strokeParticles.Clear(true);
+            strokeAnchors.Clear();
+            nextParticleId = 1;
             hasStrokePoint = false;
 
             // Capture headset direction ONE time at gesture start.
@@ -211,9 +236,9 @@ namespace Mason
         {
             if (strokeParticles == null)
             {
-                GameObject host = new GameObject("SpellStroke_WorldSpace");
-                host.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
-                strokeParticles = host.AddComponent<ParticleSystem>();
+                ownedParticleHost = new GameObject("SpellStroke_WorldSpace");
+                ownedParticleHost.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+                strokeParticles = ownedParticleHost.AddComponent<ParticleSystem>();
             }
 
             // Detach a manually assigned emitter too, so it cannot inherit
@@ -232,6 +257,7 @@ namespace Mason
             main.startColor = Color.white;
             main.gravityModifier = 0f;
             main.maxParticles = Mathf.Max(100, maxStrokeParticles);
+            particleBuffer = new ParticleSystem.Particle[Mathf.Max(100, maxStrokeParticles)];
 
             var emission = strokeParticles.emission;
             emission.enabled = false; // Emit manually at each sampled world point
@@ -255,8 +281,6 @@ namespace Mason
             // vertex-color-compatible shader and white base color.
             if (strokeMaterial != null)
                 renderer.sharedMaterial = strokeMaterial;
-            else if (lineRenderer != null && lineRenderer.sharedMaterial != null)
-                renderer.sharedMaterial = lineRenderer.sharedMaterial;
             else
                 Debug.LogWarning("Assign a visible unlit Stroke Material to GestureRecognizer.");
 
@@ -307,21 +331,84 @@ namespace Mason
             if (strokeParticles.particleCount >= maxStrokeParticles)
                 return;
 
+            uint particleId = nextParticleId++;
+            float phase = particleId * 2.399963f; // varied, repeatable phase
+            strokeAnchors[particleId] = new StrokeAnchor
+            {
+                position = position,
+                phase = phase,
+                baseSize = strokeSize
+            };
+
             var emit = new ParticleSystem.EmitParams
             {
                 position = position,
                 velocity = Vector3.zero,
                 startSize = strokeSize,
                 startLifetime = strokeLifetime,
-                startColor = colorByDepth ? ColorAtDepth(position) : nearColor
+                startColor = colorByDepth ? ColorAtDepth(position) : nearColor,
+                randomSeed = particleId
             };
             strokeParticles.Emit(emit, 1);
+        }
+
+        private void AnimateStrokeParticles()
+        {
+            if (strokeParticles == null || (!magicalDrift && !shimmer))
+                return;
+
+            if (particleBuffer == null || particleBuffer.Length < maxStrokeParticles)
+                particleBuffer = new ParticleSystem.Particle[maxStrokeParticles];
+
+            int count = strokeParticles.GetParticles(particleBuffer);
+            float time = Time.time;
+
+            for (int i = 0; i < count; i++)
+            {
+                var particle = particleBuffer[i];
+                if (!strokeAnchors.TryGetValue(particle.randomSeed, out StrokeAnchor anchor))
+                    continue;
+
+                // No random walk: a bounded orbit around the ORIGINAL point.
+                if (magicalDrift)
+                {
+                    float t = time * driftSpeed;
+                    Vector3 offset = new Vector3(
+                        Mathf.Sin(t + anchor.phase),
+                        Mathf.Sin(t * 0.77f + anchor.phase * 1.37f),
+                        Mathf.Sin(t * 1.19f + anchor.phase * 0.63f)
+                    );
+                    particle.position = anchor.position +
+                        Vector3.ClampMagnitude(offset, 1f) * driftRadius;
+                }
+                else
+                {
+                    particle.position = anchor.position;
+                }
+
+                if (shimmer)
+                {
+                    float pulse = Mathf.Sin(time * driftSpeed * 2.2f + anchor.phase);
+                    particle.startSize = anchor.baseSize * (1f + shimmerAmount * pulse);
+                }
+                else
+                {
+                    particle.startSize = anchor.baseSize;
+                }
+
+                particleBuffer[i] = particle;
+            }
+
+            if (count > 0)
+                strokeParticles.SetParticles(particleBuffer, count);
         }
 
         private void OnDestroy()
         {
             if (strokeMesh != null)
                 Destroy(strokeMesh);
+            if (ownedParticleHost != null)
+                Destroy(ownedParticleHost);
         }
 
         private void EndDrawing()
