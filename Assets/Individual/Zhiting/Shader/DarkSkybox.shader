@@ -24,6 +24,8 @@ Shader "Skybox/Lacuna Dark Grey"
 
         [Header(Overall)]
         _Exposure      ("Exposure", Range(0, 3)) = 1
+
+        _Rotation ("Rotation", Range(0, 360)) = 0
     }
 
     SubShader
@@ -43,6 +45,7 @@ Shader "Skybox/Lacuna Dark Grey"
             float _TopExponent, _BottomExponent, _HorizonGlow, _HorizonGlowStrength;
             float _CloudScale, _CloudSpeed, _CloudCoverage, _CloudSoftness, _CloudOpacity;
             float _Exposure;
+            float _Rotation;
 
             struct appdata
             {
@@ -63,7 +66,10 @@ Shader "Skybox/Lacuna Dark Grey"
                 UNITY_SETUP_INSTANCE_ID(v);
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o); // single-pass stereo for VR
                 o.pos = UnityObjectToClipPos(v.vertex);
-                o.dir = v.vertex.xyz;
+                float rad = radians(_Rotation);
+                float s = sin(rad), c = cos(rad);
+                float3 d = v.vertex.xyz;
+                o.dir = float3(c * d.x - s * d.z, d.y, s * d.x + c * d.z);
                 return o;
             }
 
