@@ -33,7 +33,7 @@ public class ZT_EnvironmentManager : MonoBehaviour
     [SerializeField, Range(0f, 1f)] private float testBestProgress = 0f;
     public int MaxStage => thresholds.Length + 1;
     private static int lastShownStage = 0;
-
+    public int TargetStage { get; private set; }
 
     // play death
     public event Action PlayerDied;
@@ -47,11 +47,12 @@ public class ZT_EnvironmentManager : MonoBehaviour
             return;
         }
         Instance = this;
+        TargetStage = StageFromProgress(testBestProgress);
     }
 
     IEnumerator Start()
     {
-        int target = StageFromProgress(testBestProgress);
+        int target = TargetStage;
         distortionStage = lastShownStage;
         if (target > lastShownStage)
             yield return new WaitForSeconds(entryDelay);
