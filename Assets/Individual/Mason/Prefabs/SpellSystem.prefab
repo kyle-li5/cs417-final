@@ -41,7 +41,6 @@ GameObject:
   m_Component:
   - component: {fileID: 7539216634480158486}
   - component: {fileID: 4662989399977865813}
-  - component: {fileID: 293880119326419773}
   m_Layer: 0
   m_Name: GestureRecognizer
   m_TagString: Untagged
@@ -77,6 +76,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: '::'
   controller: {fileID: 0}
+  controllerTip: {fileID: 0}
+  head: {fileID: 0}
+  spawnPoint: {fileID: 0}
+  strokeParticles: {fileID: 0}
+  strokeMaterial: {fileID: 2100000, guid: 14eda14160dfb7949a469b858295148b, type: 2}
+  strokeSpacing: 0.009
+  strokeSize: 0.018
+  strokeLifetime: 30
+  maxStrokeParticles: 2000
   drawAction:
     m_UseReference: 0
     m_Action:
@@ -106,8 +114,11 @@ MonoBehaviour:
       m_Flags: 0
       m_Priority: 0
     m_Reference: {fileID: 0}
-  lineRenderer: {fileID: 293880119326419773}
-  spawnPoint: {fileID: 0}
+  magicalDrift: 1
+  driftRadius: 0.012
+  driftSpeed: 1.4
+  shimmer: 1
+  shimmerAmount: 0.15
   spells:
   - spellName: Fireball
     prefab: {fileID: 1375849942177614938, guid: d56428fbf2b66f647900dec2a21db098, type: 3}
@@ -116,131 +127,30 @@ MonoBehaviour:
     - {x: 0, y: 1, z: 0}
     - {x: 1, y: 1, z: 0}
   - spellName: Teleport
-    prefab: {fileID: 0}
+    prefab: {fileID: 62067480993732592, guid: eefaf1ac59bc4d5438d95d3eef1968bc, type: 3}
     points:
     - {x: 0, y: 0, z: 0}
     - {x: 1, y: 0, z: 0}
     - {x: 1, y: -1, z: 0}
   - spellName: Shockwave
-    prefab: {fileID: 0}
+    prefab: {fileID: 3099523238222746493, guid: a0b814637dea463459670296ec27a3ed, type: 3}
     points:
     - {x: 0, y: 0, z: 0}
     - {x: 0, y: 1, z: 0}
     - {x: 1, y: 0, z: 0}
+  tipForwardOffset: 0.45
   minPointDistance: 0.01
+  vrProjection: 1
+  cylinderRadius: 0.7
   sampleCount: 64
   recognitionThreshold: 0.25
-  testMode: 1
+  colorByDepth: 1
+  nearColor: {r: 1, g: 0.38, b: 0.08, a: 1}
+  farColor: {r: 1, g: 0.78, b: 0.3, a: 1}
+  depthColorRange: 0.3
+  testMode: 0
   testSpeed: 1
-  unlockAllSpells: 1
---- !u!120 &293880119326419773
-LineRenderer:
-  serializedVersion: 3
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4134103674840739722}
-  m_Enabled: 1
-  m_CastShadows: 1
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 0
-  m_LightProbeUsage: 0
-  m_ReflectionProbeUsage: 0
-  m_RayTracingMode: 0
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: 9439d91f8ea47b545b4f44a618fc4a66, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 0
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_MaskInteraction: 0
-  m_Positions: []
-  m_Parameters:
-    serializedVersion: 3
-    widthMultiplier: 0.01
-    widthCurve:
-      serializedVersion: 2
-      m_Curve:
-      - serializedVersion: 3
-        time: 0
-        value: 1
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0.33333334
-        outWeight: 0.33333334
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    colorGradient:
-      serializedVersion: 2
-      key0: {r: 1, g: 0.63994133, b: 0, a: 1}
-      key1: {r: 1, g: 0.63994133, b: 0, a: 1}
-      key2: {r: 0, g: 0.9350755, b: 1, a: 0}
-      key3: {r: 0, g: 0, b: 0, a: 0}
-      key4: {r: 0, g: 0, b: 0, a: 0}
-      key5: {r: 0, g: 0, b: 0, a: 0}
-      key6: {r: 0, g: 0, b: 0, a: 0}
-      key7: {r: 0, g: 0, b: 0, a: 0}
-      ctime0: 0
-      ctime1: 65535
-      ctime2: 65535
-      ctime3: 0
-      ctime4: 0
-      ctime5: 0
-      ctime6: 0
-      ctime7: 0
-      atime0: 0
-      atime1: 65535
-      atime2: 0
-      atime3: 0
-      atime4: 0
-      atime5: 0
-      atime6: 0
-      atime7: 0
-      m_Mode: 0
-      m_ColorSpace: 0
-      m_NumColorKeys: 2
-      m_NumAlphaKeys: 2
-    numCornerVertices: 0
-    numCapVertices: 0
-    alignment: 0
-    textureMode: 0
-    textureScale: {x: 1, y: 1}
-    shadowBias: 0.5
-    generateLightingData: 0
-  m_UseWorldSpace: 1
-  m_Loop: 0
-  m_ApplyActiveColorSpace: 1
+  registerTestSpells: 1
 --- !u!1 &7582054528093624330
 GameObject:
   m_ObjectHideFlags: 0
