@@ -40,6 +40,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7539216634480158486}
+  - component: {fileID: 4662989399977865813}
   m_Layer: 0
   m_Name: GestureRecognizer
   m_TagString: Untagged
@@ -62,6 +63,94 @@ Transform:
   m_Children: []
   m_Father: {fileID: 7034707259254572633}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4662989399977865813
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4134103674840739722}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd8ba8339ba18a54eacaba7f1342f054, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
+  controller: {fileID: 0}
+  controllerTip: {fileID: 0}
+  head: {fileID: 0}
+  spawnPoint: {fileID: 0}
+  strokeParticles: {fileID: 0}
+  strokeMaterial: {fileID: 2100000, guid: 14eda14160dfb7949a469b858295148b, type: 2}
+  strokeSpacing: 0.009
+  strokeSize: 0.018
+  strokeLifetime: 30
+  maxStrokeParticles: 2000
+  drawAction:
+    m_UseReference: 0
+    m_Action:
+      m_Name: Draw
+      m_Type: 1
+      m_ExpectedControlType: Button
+      m_Id: 44248c66-e4ae-4765-9dd9-df798cc3b6a7
+      m_Processors: 
+      m_Interactions: 
+      m_SingletonActionBindings:
+      - m_Name: 
+        m_Id: bf91b7e5-501e-41c9-9166-3b847a057632
+        m_Path: <Keyboard>/space
+        m_Interactions: 
+        m_Processors: 
+        m_Groups: 
+        m_Action: Draw
+        m_Flags: 0
+      - m_Name: 
+        m_Id: 8e1d20e5-8636-4e3c-af2e-e720a9a27f03
+        m_Path: <OculusTouchController>{RightHand}/triggerPressed
+        m_Interactions: 
+        m_Processors: 
+        m_Groups: 
+        m_Action: Draw
+        m_Flags: 0
+      m_Flags: 0
+      m_Priority: 0
+    m_Reference: {fileID: 0}
+  magicalDrift: 1
+  driftRadius: 0.012
+  driftSpeed: 1.4
+  shimmer: 1
+  shimmerAmount: 0.15
+  spells:
+  - spellName: Fireball
+    prefab: {fileID: 1375849942177614938, guid: d56428fbf2b66f647900dec2a21db098, type: 3}
+    points:
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 1, z: 0}
+    - {x: 1, y: 1, z: 0}
+  - spellName: Teleport
+    prefab: {fileID: 62067480993732592, guid: eefaf1ac59bc4d5438d95d3eef1968bc, type: 3}
+    points:
+    - {x: 0, y: 0, z: 0}
+    - {x: 1, y: 0, z: 0}
+    - {x: 1, y: -1, z: 0}
+  - spellName: Shockwave
+    prefab: {fileID: 3099523238222746493, guid: a0b814637dea463459670296ec27a3ed, type: 3}
+    points:
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 1, z: 0}
+    - {x: 1, y: 0, z: 0}
+  tipForwardOffset: 0.45
+  minPointDistance: 0.01
+  vrProjection: 1
+  cylinderRadius: 0.7
+  sampleCount: 64
+  recognitionThreshold: 0.25
+  colorByDepth: 1
+  nearColor: {r: 1, g: 0.38, b: 0.08, a: 1}
+  farColor: {r: 1, g: 0.78, b: 0.3, a: 1}
+  depthColorRange: 0.3
+  testMode: 0
+  testSpeed: 1
+  registerTestSpells: 1
 --- !u!1 &7582054528093624330
 GameObject:
   m_ObjectHideFlags: 0
