@@ -10,6 +10,9 @@ public class ZT_FogStageEffect : MonoBehaviour
     [Header("Transition")]
     [SerializeField] private float transitionTime = 2f;
 
+    [Header("Sky color")]
+    [SerializeField] private string skyColorProperty = "_HorizonColor";
+
     private Coroutine running;
     void OnEnable()
     {
@@ -38,6 +41,7 @@ public class ZT_FogStageEffect : MonoBehaviour
     {
         int i = ToIndex(stage);
         RenderSettings.fogColor = stageColors[i];
+        SetSkyColor(stageColors[i]);
         RenderSettings.fogDensity = stageDensities[i];
     }
 
@@ -61,6 +65,7 @@ public class ZT_FogStageEffect : MonoBehaviour
         {
             t += Time.deltaTime / transitionTime;
             RenderSettings.fogColor = Color.Lerp(fromColor, toColor, t);
+            SetSkyColor(RenderSettings.fogColor);
             RenderSettings.fogDensity = Mathf.Lerp(fromDensity, toDensity, t);
             yield return null;
         }
@@ -68,6 +73,12 @@ public class ZT_FogStageEffect : MonoBehaviour
         RenderSettings.fogColor = toColor;
         RenderSettings.fogDensity = toDensity;
         running = null;
+    }
+
+    //set sky color
+    void SetSkyColor(Color c)
+    {
+        if (RenderSettings.skybox != null) RenderSettings.skybox.SetColor(skyColorProperty, c);
     }
 
 

@@ -6,7 +6,7 @@ public class ZT_RestFrameSkybox : MonoBehaviour
 
     private Material sky;
 
-    void Start()
+    void Awake()
     {
         if (RenderSettings.skybox == null) return;
         sky = new Material(RenderSettings.skybox);
