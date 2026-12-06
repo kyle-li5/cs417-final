@@ -59,13 +59,13 @@ namespace Rowland
         void onDeath()
         {
             pointsBanked = points;
-            SceneManager.LoadScene("DeathRoom");
             resetStats();
             onSpawn();
         }
 
         public void resetStats()
         {
+            SceneManager.LoadScene("DeathRoom");
             maxHealth = startMaxHealth;
             maxMana = startMaxMana;
             manaRegen = startManaRegen;

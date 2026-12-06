@@ -115,7 +115,7 @@ namespace Rowland
                     PlayerStats.Instance.resetStats();
                     break;
                 case type.None: 
-                    PlayerStats.Instance.setHealth(0);
+                    //PlayerStats.Instance.setHealth(0);
                     break;
             }
         }
