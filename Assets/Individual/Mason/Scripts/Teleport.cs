@@ -27,6 +27,7 @@ namespace Mason
 
         private Rigidbody rb;
         private SphereCollider orbCollider;
+        private SpellFeedback feedback;
         private Transform hand;
         private XROrigin xrOrigin;
         private Transform playerHead;
@@ -40,6 +41,7 @@ namespace Mason
         {
             rb = GetComponent<Rigidbody>();
             orbCollider = GetComponent<SphereCollider>();
+            feedback = GetComponent<SpellFeedback>();
             rb.isKinematic = true;
             rb.useGravity = false;
             rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
@@ -57,9 +59,15 @@ namespace Mason
                 playerHead = Camera.main.transform;
         }
 
-        // Called by GestureRecognizer.SendMessage("AttachToHand", controller).
+        // Called by SpellCaster.SendMessage("AttachToHand", controller).
         public void AttachToHand(Transform controller)
         {
+            if (controller == null)
+            {
+                Debug.LogWarning("Teleport: no controller supplied.");
+                return;
+            }
+
             hand = controller;
             transform.SetParent(hand, false);
             transform.localPosition = handOffset;
@@ -76,6 +84,8 @@ namespace Mason
 
             if (showLandingPreview)
                 CreatePreview();
+
+            feedback?.OnSpawn();
         }
 
         private void Update()
@@ -111,9 +121,12 @@ namespace Mason
             return hand.forward * forwardSpeed + Vector3.up * upwardSpeed + momentum;
         }
 
-        private void ThrowOrb()
+        // Public so PushToThrow can invoke this method.
+        public void ThrowOrb()
         {
-            if (thrown || finished) return;
+            if (thrown || finished || hand == null)
+                return;
+
             Vector3 velocity = ThrowVelocity();
             thrown = true;
             transform.SetParent(null, true);
@@ -127,6 +140,8 @@ namespace Mason
                 Destroy(preview);
                 preview = null;
             }
+
+            feedback?.OnThrow();
 
             Destroy(gameObject, lifetimeAfterThrow);
             Debug.Log("Teleport orb thrown");
@@ -150,6 +165,9 @@ namespace Mason
             }
 
             finished = true;
+
+            // Play the impact/teleport sound at the landing location.
+            feedback?.OnImpact(landingPoint);
 
             // Align the headset's horizontal position with the landing point,
             // but keep the player's standing eye height unchanged.
