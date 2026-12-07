@@ -143,5 +143,9 @@ namespace Rowland
         public double getMana() { return mana; }
 
         public int getPoints() { return points; }
+        public double getMaxHealth() { return maxHealth; }
+        public double getMaxMana() { return maxMana; }
+        public double getRegen() { return manaRegen; }
+        public double getCooldownTime() { return cooldownTime; }
     }
 }

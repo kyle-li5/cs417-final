@@ -308,6 +308,37 @@ MonoBehaviour:
   m_DebugDrawJoints: 1
   m_VelocityPrefab: {fileID: 8538602047018081646, guid: 629fd7882ec6bfc499a5fcf20035282b, type: 3}
   m_VelocityType: 2
+--- !u!1 &760288760
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 760288761}
+  m_Layer: 0
+  m_Name: PlayerSpawn
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &760288761
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 760288760}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &894292032
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -358,7 +389,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1565972617886954746, guid: e1567f8d089e81e48ba2b7a437bb55b4, type: 3}
       propertyPath: m_text
-      value: Start
+      value: Quit
+      objectReference: {fileID: 0}
+    - target: {fileID: 3281416213616371120, guid: e1567f8d089e81e48ba2b7a437bb55b4, type: 3}
+      propertyPath: value
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3281416213616371120, guid: e1567f8d089e81e48ba2b7a437bb55b4, type: 3}
+      propertyPath: buttonType
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3281416213616371120, guid: e1567f8d089e81e48ba2b7a437bb55b4, type: 3}
       propertyPath: onPressed.m_PersistentCalls.m_Calls.Array.size
@@ -571,6 +610,10 @@ PrefabInstance:
     - target: {fileID: 1202585904782125531, guid: 8bbc1e94eb8c99146b925195419405ad, type: 3}
       propertyPath: m_Name
       value: Portal
+      objectReference: {fileID: 0}
+    - target: {fileID: 2572218910807034983, guid: 8bbc1e94eb8c99146b925195419405ad, type: 3}
+      propertyPath: m_text
+      value: Death Room
       objectReference: {fileID: 0}
     - target: {fileID: 8374994271030814527, guid: 8bbc1e94eb8c99146b925195419405ad, type: 3}
       propertyPath: m_LocalPosition.x
@@ -820,3 +863,4 @@ SceneRoots:
   - {fileID: 564306821}
   - {fileID: 894292032}
   - {fileID: 1309163169}
+  - {fileID: 760288761}

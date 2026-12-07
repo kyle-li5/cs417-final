@@ -39,6 +39,13 @@ namespace Rowland
         //public Unity Events we can use in the editor and tie other functions to.
         [SerializeField] private UnityEvent onPressed, onReleased;
 
+        public int Cost => cost;
+        public float Value => value;
+        public string SpellName => spellName;
+        public int Presses => presses;
+        public int MaxPresses => max_presses;
+        public bool IsMaxed => max_presses != -1 && presses >= max_presses;
+
         private void Update()
         {
             bool temp = canAfford();
@@ -64,7 +71,7 @@ namespace Rowland
             if (other.tag == "Button" && !_deadTimeActive && ( max_presses == -1 || presses < max_presses) && affordable)
             {
                 PlayerStats.Instance.changePoints(-1*cost);
-                cost = (int)(cost * cost_scale);
+                cost = Mathf.CeilToInt(cost * cost_scale);
                 presses++;
                 helper();
                 onPressed?.Invoke();

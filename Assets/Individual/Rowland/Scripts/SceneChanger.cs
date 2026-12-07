@@ -15,6 +15,7 @@ namespace Rowland
         private void OnTriggerEnter(Collider other)
         {
             changeScene();
+            PlayerStats.Instance.onSpawn();
         }
     }
 }
