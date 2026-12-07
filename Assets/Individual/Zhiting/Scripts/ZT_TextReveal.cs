@@ -27,4 +27,6 @@ public class ZT_TextReveal : MonoBehaviour
             shown++;
         }
     }
+
+
 }
