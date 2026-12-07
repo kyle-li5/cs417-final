@@ -45,18 +45,6 @@ public class BossController : MonoBehaviour, ISpellTarget
     public AudioClip telegraphClip;
     public AudioClip hitClip;
 
-    [Header("Phase 2")]
-    public float phaseTwoRoarDuration = 2.5f;
-    public GameObject phaseTwoEffect;
-    public ParticleSystem phaseTwoShockwavePrefab;
-    [ColorUsage(true, true)]
-    public Color phaseTwoEmissionColor = new Color(2.5f, 0.1f, 0.1f);
-
-    private bool isTransitioning;
-
-    public GameObject[] phaseTwoVisuals;
-    public float phaseTwoOutlineThickness = 0.03f;
-
     [Header("Flags")]
     [SerializeField] private bool isPatrolling; // default state
     [SerializeField] private bool isChasing; // too far
@@ -118,14 +106,6 @@ public class BossController : MonoBehaviour, ISpellTarget
         }
 
         // behaviors ranked by priority
-
-        // phase 2 transition
-        if (isTransitioning)
-        {
-            agent.isStopped = true;
-            FacePlayer(4f);
-            return;
-        }
 
         // stagger
         if (isStaggered)
@@ -222,19 +202,11 @@ public class BossController : MonoBehaviour, ISpellTarget
         if (prefab != null)
         {
             Transform spawn = castPoint != null ? castPoint : transform;
-            Vector3 baseDir = (player.position - spawn.position).normalized;
+            GameObject proj = Instantiate(prefab, spawn.position, Quaternion.identity);
 
-            // phase 1 one shot, phase 2 three shot
-            float[] spreadAngles = isPhaseTwo ? new[] { -15f, 0f, 15f } : new[] { 0f };
-
-            foreach (float angle in spreadAngles)
-            {
-                Vector3 shotDir = Quaternion.Euler(0f, angle, 0f) * baseDir;
-                GameObject proj = Instantiate(prefab, spawn.position, Quaternion.LookRotation(shotDir));
-
-                if (proj.TryGetComponent<Rigidbody>(out Rigidbody rb))
-                    rb.linearVelocity = shotDir * projectileSpeed;
-            }
+            Vector3 dir = (player.position - spawn.position).normalized;
+            if (proj.TryGetComponent<Rigidbody>(out Rigidbody rb))
+                rb.linearVelocity = dir * projectileSpeed;
         }
 
         // recovery time
@@ -284,8 +256,6 @@ public class BossController : MonoBehaviour, ISpellTarget
 
     private void TriggerStagger(float duration)
     {
-        if (isTransitioning) return;
-
         if (attackRoutine != null) StopCoroutine(attackRoutine);
         isAttacking = false;
         staggerTimer = duration;
@@ -300,9 +270,8 @@ public class BossController : MonoBehaviour, ISpellTarget
 
         if (!isPhaseTwo && hpRatio <= 0.5f)
         {
-            //SetFlag(ref isPhaseTwo, true, "IsPhaseTwo", new Color(1f, 0.4f, 0f), phaseTwoClip);
-            //OnPhaseTwoStarted?.Invoke();
-            StartCoroutine(EnterPhaseTwoRoutine());
+            SetFlag(ref isPhaseTwo, true, "IsPhaseTwo", new Color(1f, 0.4f, 0f), phaseTwoClip);
+            OnPhaseTwoStarted?.Invoke();
         }
 
         if (!isEnraged && hpRatio <= 0.2f)
@@ -310,58 +279,6 @@ public class BossController : MonoBehaviour, ISpellTarget
             SetFlag(ref isEnraged, true, "IsEnraged", Color.red, enragedClip);
             OnEnragedStarted?.Invoke();
         }
-    }
-
-    private IEnumerator EnterPhaseTwoRoutine()
-    {
-        isTransitioning = true;
-
-        // phase 2 visual effects
-        foreach (GameObject vfx in phaseTwoVisuals)
-        {
-            if (vfx != null) vfx.SetActive(true);
-        }
-
-        Material outlineMat = (bossRenderer != null && bossRenderer.materials.Length > 1)
-            ? bossRenderer.materials[1]
-            : null;
-
-
-        if (attackRoutine != null) StopCoroutine(attackRoutine);
-        isAttacking = false;
-        ClearCombatMovementFlags();
-        agent.isStopped = true;
-        agent.ResetPath();
-
-        SetFlag(ref isPhaseTwo, true, "IsPhaseTwo", new Color(1f, 0.4f, 0f), phaseTwoClip);
-        OnPhaseTwoStarted?.Invoke();
-
-        if (animator != null) animator.SetTrigger("Roar");
-        if (phaseTwoShockwavePrefab != null)
-            Instantiate(phaseTwoShockwavePrefab, transform.position, Quaternion.identity);
-
-        if (phaseTwoEffect != null)
-            phaseTwoEffect.SetActive(true);
-
-        Material mat = bossRenderer != null ? bossRenderer.material : null;
-        if (mat != null) mat.EnableKeyword("_EMISSION");
-
-        float elapsed = 0f;
-        while (elapsed < phaseTwoRoarDuration)
-        {
-            elapsed += Time.deltaTime;
-            if (mat != null)
-            {
-                float t = Mathf.Clamp01(elapsed / (phaseTwoRoarDuration * 0.6f));
-                mat.SetColor("_EmissionColor", Color.Lerp(Color.black, phaseTwoEmissionColor, t));
-                if (outlineMat != null)
-                    outlineMat.SetFloat("_Thickness", Mathf.Lerp(0f, phaseTwoOutlineThickness, t));
-            }
-            yield return null;
-        }
-
-        attackCooldown = 0.5f;
-        isTransitioning = false;
     }
 
     private void FollowPatrolPath()
