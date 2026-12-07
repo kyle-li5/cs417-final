@@ -1,0 +1,166 @@
+Spell Casting and Training Playground — Developer Documentation
+Project: CS417 VR Spell-Casting Roguelike
+Subsystem: Gesture-based spellcasting and training playground
+Contributor: Mason Gray
+Environment: Unity 6, Universal Render Pipeline (URP), XR Origin / Meta Quest 2
+Last updated: December 6, 2026
+1. Overview
+This subsystem lets a VR player draw a symbol in 3D space, recognize it as a spell, hold the instantiated orb in their controller hand, and launch the orb by pushing their hand away from their body. Three spells are supported: Fireball, Teleport, and Shockwave. A dedicated SpellPlayground scene offers three practice stations and contextual instructions, sequentially exposing the stations while leaving all three spells castable.
+The drawing, recognition, spell spawning, launch gesture, individual spell behavior, and tutorial sequencing are separated into scripts to limit coupling. This guide describes the currently implemented interfaces and how to configure, test, and extend them.
+2. Runtime data flow
+VR controller and draw input
+      |
+      v
+GestureDrawer  -- GestureCompleted(world points, frame) --> GestureRecognizer
+                                                            |
+                                      recognized / rejected events and sounds
+                                                            |
+                                           successful match --> SpellCaster.Cast(name)
+                                                            |
+                                        Rowland.SpellDictionary unlock check
+                                                            |
+                                 instantiate configured spell prefab + AttachToHand
+                                                            |
+                                          PushToThrow senses outward impulse
+                                                            |
+                                         Fireball / Teleport / Shockwave launch
+                                                            |
+                              physics collision / teleport / shockwave explosion
+                                                            |
+                   SpellFeedback (spawn, launch, impact audio) + training targets
+                                                            |
+                                              TutorialManager tracks progress
+3. Scripts and responsibilities
+GestureDrawer.cs
+Captures VR hand/controller tip positions during a drawing input action. An optional controller-tip transform and tipForwardOffset move the drawn line forward from the hand.
+Renders a magical world-space particle trail instead of relying on a LineRenderer. Configurable stroke spacing, point distance, depth-based colors, subtle drift, and shimmer maintain a visible stroke.
+Captures the drawing frame relative to the headset at gesture start, rather than constantly rotating the frame with the player's gaze.
+Fires GestureCompleted with a copy of recorded world points and frame information, allowing subscribers to recognize the gesture without needing the particles to remain.
+On completion, releases the visible stroke as a short one-time dispersal burst that drifts outward and fades; a new gesture can begin while the previous burst finishes.
+Has keyboard/controller test settings for Editor development.
+Key Inspector references: Controller, Controller Tip (optional), Head, Draw Action, Stroke Particles (optional; script can provide a fallback), stroke appearance, Gesture Completion Burst parameters.
+GestureRecognizer.cs
+Listens for GestureDrawer.GestureCompleted.
+Projects the 3D gesture to a comparison representation (including a cylinder-unwrapped VR option), resamples it, normalizes the path, and compares it with the templates supplied by SpellCaster.
+Uses the configurable recognitionThreshold to accept or reject a match. Current code uses a 64-point default sample count.
+Emits SpellRecognized(string spellName) or GestureRejected and plays separate spatialized recognized/unrecognized clips at the gesture location.
+On success calls SpellCaster.Cast(spellName).
+Key Inspector references: Drawer, Spell Caster, recognition threshold, recognized and unrecognized audio clips. If templates are edited at runtime, call RebuildTemplates().
+SpellCaster.cs
+Holds a serializable list of SpellDefinition entries: spell name, spell prefab, and ordered sample gesture points.
+Exposes Cast(string name); checks Rowland.SpellDictionary unlock status and then instantiates the matching prefab at spawnPoint (or controller).
+Uses SendMessage("AttachToHand", controller, DontRequireReceiver) on the spawned root object. Each spell must implement the attachment method to receive this setup.
+Supports a temporary test registration setting (registerTestSpells) that registers the configured spell names as unlocked by reflection into the current version of Rowland's dictionary. This is explicitly a testing integration and may need updating if that class changes.
+Inspector context menu Populate Example Spells supplies sample templates when the list is empty; prefab references must still be assigned manually.
+Important: In SpellPlayground, all spells remain unlocked for testing; only the stations are gated by tutorial progress.
+PushToThrow.cs
+Detects a rapid forward/outward controller impulse while an orb is held and invokes the configured projectile launch method.
+Measures hand movement relative to headset position so ordinary player locomotion does not accidentally register as a throw.
+Includes velocity/acceleration, minimum distance, push window, smoothing, and debug settings.
+The launch method name must match the attached spell: Launch for Fireball, ThrowOrb for Teleport, and Throw for Shockwave.
+Fireball.cs
+Parents the orb to the controller when AttachToHand is invoked, then detaches it on Launch().
+Uses a Rigidbody for projectile movement and destroys the projectile on impact or after its lifetime.
+Calls the SpellFeedback spawn/throw/impact methods at the relevant events.
+The visible fire effect may be a child VFX Graph; confirm standalone Quest rendering and performance separately.
+Teleport.cs
+Attaches to the hand, calculates launch momentum, and creates a predicted landing preview while held.
+ThrowOrb() launches a gravity-affected Rigidbody; on the first physics collision it attempts to move the XR Origin so the headset's horizontal position aligns with the hit point, while preserving the player's standing eye-height relationship.
+The provided implementation does not filter collisions by walkable-ground layers; verify safe destinations in each scene.
+Calls SpellFeedback for spawn, throw, and successful impact/teleport.
+Shockwave.cs and IStunnable
+The spell orb attaches to the hand and is thrown by Throw().
+On collision, performs a spherical overlap around the impact position; finds parent MonoBehaviours implementing IStunnable and calls Stun(stunDuration) once per target implementation.
+Creates a configured blast effect or a temporary expanding sphere fallback; destroys the orb afterward.
+The interface IStunnable is implemented by the training dummy and can also be implemented by Kyle's boss controller.
+Calls SpellFeedback for spawn, throw, and explosion audio.
+SpellFeedback.cs
+Reusable component placed on the root of each spell prefab.
+Exposes OnSpawn(), OnThrow(), and OnImpact(Vector3) for event-specific audio clips.
+Plays sounds from independently created 3D AudioSources so impact audio can continue after the spell object is destroyed.
+Configure spawn, throw, and impact clips for each of the three spell prefabs (nine distinct spell audio events).
+SpellSpawnEase.cs (optional, if attached)
+A separate spawn-animation component proposed for the spell prefab visuals. It eases a designated visualRoot from a small scale to its stored scale without resizing the Rigidbody root or collider.
+Because this component was proposed separately, verify it is actually attached and working before claiming the Motion Eases rubric modality.
+4. Scene and prefab setup
+Recommended SpellPlayground scene organization:
+SpellPlayground
+├── XR Origin                      # working Quest XR rig, controllers, headset
+├── SpellSystem                    # GestureDrawer, GestureRecognizer, SpellCaster
+├── PlaygroundRoom                 # floor, walls, ceiling
+├── TrainingStations
+│   ├── FireballTarget             # collider, FireballTarget script
+│   ├── TeleportPlatform           # collider, TeleportTarget script
+│   └── ShockwaveDummy             # collider, ShockwaveDummy script
+├── TutorialUI
+│   ├── ProgressText               # world-space TMP
+│   ├── ObjectiveText              # world-space TMP
+│   ├── FeedbackText               # world-space TMP
+│   └── 5 first-time instruction objects
+└── TutorialManager               # stage gating, instructions, feedback
+On each spell prefab, keep the appropriate spell script and Rigidbody/SphereCollider on the root. Add PushToThrow and SpellFeedback to the root; assign the launch method to PushToThrow. Place visual models and VFX on children. For SpellSpawnEase, assign a visual child as the visualRoot rather than the physics root.
+Scene wiring: After copying the XR Origin and SpellSystem to a new scene, check all serialized controller, headset, spell prefab, drawer, recognizer, and caster references. Scene-to-scene GameObject references may need reassigning. The player's XR camera should have the MainCamera tag for headset fallback behavior.
+5. Spell reference
+Spell
+Sample draw path
+Launch method
+On impact
+Training station
+Fireball
+Up, then right
+Launch()
+Projectile collides/destroys; impact feedback
+Orange FireballTarget turns green
+Teleport
+Right, then down
+ThrowOrb()
+XR Origin moves to collision position; impact feedback
+Cyan TeleportPlatform turns green when orb hits
+Shockwave
+Up, then diagonally down-right
+Throw()
+Area overlap stuns IStunnable implementations
+Purple ShockwaveDummy briefly changes color/scale
+
+The sample gesture paths are the current Populate Example Spells data. If the Inspector's spell definitions differ, use the Inspector configuration as authoritative.
+6. Playground tutorial controller
+TutorialManager.cs
+stage = 0: Fireball target active; Teleport and Shockwave stations hidden.
+Fireball completion sets stage = 1: reveal Teleport platform; update objective and progress text.
+Teleport completion sets stage = 2: reveal Shockwave dummy; update objective and progress text.
+Shockwave completion sets stage = 3: show TRAINING COMPLETE! and 3/3.
+The five world-space tutorial pop-ups are revealed at appropriate first encounters; launch guidance appears after the first drawing is completed.
+The manager uses GestureRecognizer.GestureRejected and SpellRecognized to show corrective messages, and receives wrong-projectile feedback from station scripts.
+Station scripts
+FireballTarget.cs: Checks for a Fireball collision, invokes CompleteFireball(), then changes the material color and optionally plays a local success clip.
+TeleportTarget.cs: Checks for a Teleport collision, invokes CompleteTeleport(), then changes the material color and optionally plays a local success clip. This currently checks orb impact, not confirmed headset arrival.
+ShockwaveDummy.cs: Implements IStunnable.Stun(float); invokes CompleteShockwave(), briefly changes color/scale, and optionally plays a sound.
+Three error catches
+Unknown gesture: an unrecognized drawing triggers an explanation of valid spell paths.
+Wrong projectile: an active training target hit by a different spell projectile displays the expected spell.
+Station not yet available: recognizing Teleport or Shockwave before the relevant station is revealed produces an explanation of which prior challenge to finish. The cast itself remains allowed.
+FeedbackText is reused for the error messages; the error timeout is configured through errorMessageDuration (default 4 seconds).
+7. Testing checklist
+On Quest, verify the player can see the room and the controllers track.
+Draw each spell; confirm recognition, its distinct success audio, spell orb spawn audio, and orb appearance in the hand.
+Draw a deliberately invalid symbol; confirm failure audio and explanatory text.
+Release a gesture; confirm a visible one-time particle dispersal burst that finishes even if a new gesture starts.
+Push the hand forward to throw each orb; verify locomotion alone does not throw the held orb.
+Confirm each orb's throw and impact audio continues correctly when its GameObject is destroyed.
+Confirm Fireball target → Teleport platform → Shockwave dummy reveal order and UI 0/3 to 3/3.
+Hit an active station with the wrong spell; confirm the corrective feedback.
+Try casting a spell for a not-yet-revealed station; confirm the corrective message without preventing the spell.
+Confirm Teleport's actual landing location is safe and Shockwave stuns the dummy.
+If using SpellSpawnEase, confirm the visual grows with a smooth easing curve while the projectile collision scale remains unchanged.
+Test all visual effects in a standalone Quest build, especially any VFX Graph-based effect.
+8. Known limitations and maintenance notes
+Test unlocks: SpellCaster.RegisterTestSpells() accesses Rowland's private dictionary via reflection. It is suitable for this integration test but fragile if the dictionary implementation changes.
+Teleport safety: current collision-triggered teleport can target walls or non-walkable surfaces; add filtering or position validation before relying on it in a production scene.
+Tutorial restart: the current manager starts at stage zero when the scene begins; an explicit user-facing Restart button has not been documented as implemented.
+Scoring: the tutorial progress 3/3 tracks practice tasks; it is not necessarily a player resource, nor does it by itself award rubric points for Resource Content.
+Mastery vs sandbox: one event that reveals a training station should not also be counted as completing that station's sandbox; the following practice success is a separate event.
+On-the-horizon: the existing manager reveals two post-threshold next-station objectives (Teleport then Shockwave); a third distinct next-goal reveal would be needed for the 3-lure threshold.
+Responsibility boundaries: training stations and tutorial completion belong to this subsystem; boss AI, environment music, and other teammate-owned features should be documented/credited separately.
+9. Extension guide
+Adding a spell: Add a SpellDefinition with name, sample points, and prefab to SpellCaster; implement AttachToHand and a public launch method on its prefab; configure the PushToThrow launch method and SpellFeedback audio; call GestureRecognizer.RebuildTemplates() if definitions change during play. If unlock checks are active, register the spell with the shared dictionary.
+Adding a training station: Create an object with the appropriate collider/interface; detect the spell-specific interaction; have the manager progress only after the correct interaction succeeds; provide distinct audiovisual confirmation; add a contextual instruction and corrective feedback. Keep the content-reveal condition separate from the later success condition if demonstrating Sandbox Feedback.
