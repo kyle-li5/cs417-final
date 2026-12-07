@@ -1,28 +1,43 @@
+using NUnit;
 using System.Collections;
 using UnityEngine;
 
 public class ZT_MusicScore : MonoBehaviour
 {
+    [Header("Distortion Stage Change")]
     [SerializeField] private AudioClip[] stageTracks;
     [SerializeField] private AudioSource sourceA;
     [SerializeField] private AudioSource sourceB;
     [SerializeField] private float fadeTime = 2f;
     [SerializeField] private float volume = 1f;
 
+    [Header("Enraged")]
+    [SerializeField] private float enragedPitch = 1.15f;
+    [SerializeField] private float pitchFadeTime = 2f;
+
     private AudioSource current;
     private Coroutine running;
+    private Coroutine speeding;
 
     void OnEnable()
     {
         var env = ZT_EnvironmentManager.Instance;
-        if (env != null) env.DistortionStageChanged += OnStageChanged;
+        if (env != null)
+        {
+            env.DistortionStageChanged += OnStageChanged;
+            env.BossEnraged += OnEnraged;
+        }
     }
 
     void OnDisable()
     {
         var env = ZT_EnvironmentManager.Instance;
-        if (env != null) env.DistortionStageChanged -= OnStageChanged;
-    }
+        if (env != null)
+        {
+            env.DistortionStageChanged -= OnStageChanged;
+            env.BossEnraged -= OnEnraged;
+        }
+        }
 
     void Start()
     {
@@ -41,6 +56,7 @@ public class ZT_MusicScore : MonoBehaviour
 
     void OnStageChanged(int stage)
     {
+        if (stage >= ZT_EnvironmentManager.Instance.MaxStage) ResetPitch();
         AudioClip clip = ClipFor(stage);
         if (current.clip == clip) return;
 
@@ -71,5 +87,33 @@ public class ZT_MusicScore : MonoBehaviour
         from.Stop();
         to.volume = volume;
         running = null;
+    }
+
+    void OnEnraged()
+    {
+        if (ZT_EnvironmentManager.Instance.DistortionStage >= ZT_EnvironmentManager.Instance.MaxStage) return;
+        if (speeding != null) StopCoroutine(speeding);
+        speeding = StartCoroutine(SpeedUp());
+    }
+
+    IEnumerator SpeedUp()
+    {
+        float from = sourceA.pitch;
+        float t = 0f;
+        while (t < pitchFadeTime)
+        {
+            t += Time.deltaTime;
+            float pitch = Mathf.Lerp(from, enragedPitch, t / pitchFadeTime);
+            sourceA.pitch = pitch;
+            sourceB.pitch = pitch;
+            yield return null;
+        }
+    }
+
+    void ResetPitch()
+    {
+        if (speeding != null) StopCoroutine(speeding);
+        sourceA.pitch = 1f;
+        sourceB.pitch = 1f;
     }
 }
