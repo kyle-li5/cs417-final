@@ -68,4 +68,18 @@ public class ZT_FeatherSpawner : MonoBehaviour
             f.Push(dir.normalized * strength);
         }
     }
+
+    public void PushAround(Vector3 center, float radius, float strength)
+    {
+        foreach (ZT_FallingFeather f in GetComponentsInChildren<ZT_FallingFeather>())
+        {
+            Vector3 dir = f.transform.position - center;
+            dir.y = 0f;
+            float dist = dir.magnitude;
+            if (dist > radius) continue;
+
+            float falloff = 1f - dist / radius;
+            f.Push(dir.normalized * strength * falloff);
+        }
+    }
 }
