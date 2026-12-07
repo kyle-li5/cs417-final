@@ -13,6 +13,7 @@ public class ZT_DrifterFlags : MonoBehaviour
     [SerializeField] private float freezeDuration = 3f;
     [SerializeField] private float fleeDuration = 5f;
 
+
     [Header("Cue: swell")]
     [SerializeField] private float swellAmount = 0.25f;
     [SerializeField] private float cueDuration = 1.2f;
@@ -57,7 +58,7 @@ public class ZT_DrifterFlags : MonoBehaviour
     void OnSpell(string type, Vector3 pos)
     {
         if (type == "Ice") freezeTimer = freezeDuration;
-        if (type == "Fire") fleeTimer = fleeDuration;
+        if (type == "Fireball") fleeTimer = fleeDuration;
     }
 
     void OnBossDefeated()

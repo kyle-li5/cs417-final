@@ -20,6 +20,14 @@ public class ZT_EnvironmentManager : MonoBehaviour
 
     public event Action<string, Vector3> SpellCast;
     public event Action BossDefeated;
+    public event Action BossEnraged;
+    public event Action<float> BossHealthChanged;
+    public float BossHealth { get; private set; } = 1f;
+
+
+    //player status
+    public event Action<bool> PlayerLowHealthChanged;
+    private bool playerLowHealth;
 
     [Header("Testing")]
     [SerializeField] private Transform testSpellPoint;
@@ -33,10 +41,14 @@ public class ZT_EnvironmentManager : MonoBehaviour
     [SerializeField, Range(0f, 1f)] private float testBestProgress = 0f;
     public int MaxStage => thresholds.Length + 1;
     private static int lastShownStage = 0;
-
+    public int TargetStage { get; private set; }
 
     // play death
     public event Action PlayerDied;
+
+    [Header("Play time")]
+    private static float playTime;
+    public float PlayTime => playTime;
 
     void Awake()
     {
@@ -47,11 +59,12 @@ public class ZT_EnvironmentManager : MonoBehaviour
             return;
         }
         Instance = this;
+        TargetStage = StageFromProgress(testBestProgress);
     }
 
     IEnumerator Start()
     {
-        int target = StageFromProgress(testBestProgress);
+        int target = TargetStage;
         distortionStage = lastShownStage;
         if (target > lastShownStage)
             yield return new WaitForSeconds(entryDelay);
@@ -115,8 +128,35 @@ public class ZT_EnvironmentManager : MonoBehaviour
         PlayerDied?.Invoke();
     }
 
-#if UNITY_EDITOR
+    public void TriggerBossEnraged()
+    {
+        BossEnraged?.Invoke();
+    }
+
+    public void SetPlayerLowHealth(bool low)
+    {
+        if (playerLowHealth == low) return;
+        playerLowHealth = low;
+        PlayerLowHealthChanged?.Invoke(low);
+    }
+
+    public void ReportBossHealth(float current, float max)
+    {
+        BossHealth = Mathf.Clamp01(current / max);
+        Debug.Log($"[Env] Boss health -> {BossHealth:0.00}");
+        BossHealthChanged?.Invoke(BossHealth);
+    }
+
     void Update()
+    {
+        playTime += Time.deltaTime;
+#if UNITY_EDITOR
+        HandleTestKeys();
+#endif
+    }
+
+#if UNITY_EDITOR
+    void HandleTestKeys()
     {
         var kb = Keyboard.current;
         if (kb == null) return;
@@ -130,16 +170,22 @@ public class ZT_EnvironmentManager : MonoBehaviour
         // Boss
         if (kb.bKey.wasPressedThisFrame) SetBossPhase(bossPhase + 1);
         if (kb.kKey.wasPressedThisFrame) TriggerBossDefeated();
+        if (kb.eKey.wasPressedThisFrame) TriggerBossEnraged();
+        if (kb.jKey.wasPressedThisFrame) ReportBossHealth(BossHealth - 0.1f, 1f);
 
         // Spells
         Vector3 p = testSpellPoint != null ? testSpellPoint.position : transform.position;
-        if (kb.fKey.wasPressedThisFrame) TriggerSpellCast("Fire", p);
+        if (kb.fKey.wasPressedThisFrame) TriggerSpellCast("Fireball", p);
         if (kb.iKey.wasPressedThisFrame) TriggerSpellCast("Ice", p);
-        if (kb.lKey.wasPressedThisFrame) TriggerSpellCast("Lightning", p);
+        if (kb.lKey.wasPressedThisFrame) TriggerSpellCast("Shockwave", p);
+        if (kb.gKey.wasPressedThisFrame) TriggerSpellCast("Teleport", p);
 
-        // player die
+        // player
         if (kb.dKey.wasPressedThisFrame) TriggerPlayerDied();
-
+        if (kb.hKey.wasPressedThisFrame) SetPlayerLowHealth(!playerLowHealth);
+        if (kb.tKey.wasPressedThisFrame) playTime += 120f;
     }
 #endif
+
+
 }

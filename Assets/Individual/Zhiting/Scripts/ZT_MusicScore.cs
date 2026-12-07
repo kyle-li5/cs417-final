@@ -27,7 +27,7 @@ public class ZT_MusicScore : MonoBehaviour
     void Start()
     {
         current = sourceA;
-        int stage = ZT_EnvironmentManager.Instance != null ? ZT_EnvironmentManager.Instance.DistortionStage : 0;
+        int stage = ZT_EnvironmentManager.Instance != null ? ZT_EnvironmentManager.Instance.TargetStage : 0;
         current.clip = ClipFor(stage);
         current.volume = volume;
         current.Play();
