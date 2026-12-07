@@ -52,6 +52,9 @@ MonoBehaviour:
   cylinderRadius: 0.7
   sampleCount: 64
   recognitionThreshold: 0.25
+  recognizedSound: {fileID: 8300000, guid: 791d2dadbd9db0247b423cc7ed9a5534, type: 3}
+  unrecognizedSound: {fileID: 8300000, guid: f78e3ea588ea14145821e3ce9dc9120b, type: 3}
+  feedbackVolume: 0.4
 --- !u!114 &8842550292317321453
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -105,6 +108,10 @@ MonoBehaviour:
   nearColor: {r: 1, g: 0.38, b: 0.08, a: 1}
   farColor: {r: 1, g: 0.78, b: 0.3, a: 1}
   depthColorRange: 0.3
+  burstOnFinish: 1
+  burstDuration: 0.55
+  burstSpeed: 1.5
+  burstRandomness: 0.4
   testMode: 1
   testSpeed: 1
 --- !u!114 &4540340909609056756

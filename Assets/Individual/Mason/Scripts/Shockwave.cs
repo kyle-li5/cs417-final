@@ -32,6 +32,7 @@ namespace Mason
 
         private Rigidbody rb;
         private SphereCollider orbCollider;
+        private SpellFeedback feedback;
         private Transform hand;
         private Vector3 previousHandPosition;
         private Vector3 handVelocity;
@@ -44,6 +45,7 @@ namespace Mason
         {
             rb = GetComponent<Rigidbody>();
             orbCollider = GetComponent<SphereCollider>();
+            feedback = GetComponent<SpellFeedback>();
             rb.isKinematic = true;
             rb.useGravity = false;
         }
@@ -58,7 +60,7 @@ namespace Mason
             throwAction.action?.Disable();
         }
 
-        // Called automatically by GestureRecognizer.SpawnSpell().
+        // Called by SpellCaster when this orb is spawned.
         public void AttachToHand(Transform controller)
         {
             if (controller == null)
@@ -81,6 +83,8 @@ namespace Mason
             transform.SetParent(hand, false);
             transform.localPosition = handOffset;
             transform.localRotation = Quaternion.identity;
+
+            feedback?.OnSpawn();
         }
 
         private void Update()
@@ -126,6 +130,8 @@ namespace Mason
                 if (handCollider != null && handCollider.enabled)
                     Physics.IgnoreCollision(orbCollider, handCollider, true);
             }
+
+            feedback?.OnThrow();
 
             lifetimeCoroutine = StartCoroutine(ExpireAfterDelay());
             Debug.Log("Shockwave thrown!");
@@ -182,6 +188,7 @@ namespace Mason
                 }
             }
 
+            feedback?.OnImpact(center);
             SpawnBlastVisual(center);
             Destroy(gameObject);
         }
@@ -242,4 +249,3 @@ namespace Mason
         }
     }
 }
-

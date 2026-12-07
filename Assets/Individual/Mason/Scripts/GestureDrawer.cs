@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -39,6 +40,12 @@ namespace Mason
         [SerializeField] private Color nearColor = new Color(1f, 0.38f, 0.08f, 1f);
         [SerializeField] private Color farColor = new Color(1f, 0.78f, 0.30f, 1f);
         [SerializeField, Min(0.01f)] private float depthColorRange = 0.3f;
+
+        [Header("Gesture Completion Burst")]
+        [SerializeField] private bool burstOnFinish = true;
+        [SerializeField, Min(0.05f)] private float burstDuration = 0.55f;
+        [SerializeField, Min(0f)] private float burstSpeed = 1.5f;
+        [SerializeField, Range(0f, 1f)] private float burstRandomness = 0.4f;
 
         [Header("Keyboard Testing")]
         [SerializeField] private bool testMode = true;
@@ -338,15 +345,124 @@ namespace Mason
             if (worldPoints.Count < 2)
             {
                 Debug.Log("Gesture too short.");
-                ClearDrawing();
+                FinishStroke();
                 return;
             }
 
-            // Copy points before clearing so the recognizer can safely use them.
+            // Recognition uses a copy, independent of the particles.
             GestureCompleted?.Invoke(new List<Vector3>(worldPoints),
                 frameOrigin, frameForward, frameRight, startPosition);
 
+            FinishStroke();
+        }
+
+        private void FinishStroke()
+        {
+            // Copy the existing visible particles to a separate temporary emitter.
+            // The original drawing can then be cleared immediately.
+            if (burstOnFinish)
+                ReleaseStrokeParticles();
+
             ClearDrawing();
+        }
+
+        private void ReleaseStrokeParticles()
+        {
+            if (strokeParticles == null || strokeMesh == null)
+                return;
+
+            int count = strokeParticles.particleCount;
+            if (count == 0)
+                return;
+
+            var particles = new ParticleSystem.Particle[count];
+            count = strokeParticles.GetParticles(particles);
+            if (count == 0)
+                return;
+
+            Vector3 center = Vector3.zero;
+            for (int i = 0; i < count; i++)
+                center += particles[i].position;
+            center /= count;
+
+            // An independent world-space ParticleSystem so the next stroke
+            // can begin while this one is still dispersing.
+            GameObject host = new GameObject("SpellGesture_Burst");
+            host.SetActive(false);
+            ParticleSystem burst = host.AddComponent<ParticleSystem>();
+
+            var main = burst.main;
+            main.playOnAwake = false;
+            main.loop = false;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.startSpeed = 0f;
+            main.gravityModifier = 0f;
+            main.maxParticles = Mathf.Max(100, count);
+            main.startLifetime = burstDuration;
+
+            var emission = burst.emission;
+            emission.enabled = false;
+            var shape = burst.shape;
+            shape.enabled = false;
+
+            ParticleSystemRenderer renderer = host.GetComponent<ParticleSystemRenderer>();
+            renderer.renderMode = ParticleSystemRenderMode.Mesh;
+            renderer.mesh = strokeMesh;
+            renderer.sharedMaterial = strokeMaterial != null
+                ? strokeMaterial
+                : strokeParticles.GetComponent<ParticleSystemRenderer>().sharedMaterial;
+
+            float duration = Mathf.Max(0.05f, burstDuration);
+            float speed = Mathf.Max(0f, burstSpeed);
+            for (int i = 0; i < count; i++)
+            {
+                Vector3 outward = particles[i].position - center;
+                if (outward.sqrMagnitude < 0.0001f)
+                    outward = UnityEngine.Random.onUnitSphere;
+                else
+                    outward.Normalize();
+
+                Vector3 direction = Vector3.Lerp(
+                    outward, UnityEngine.Random.onUnitSphere, burstRandomness).normalized;
+                particles[i].velocity = direction * speed * UnityEngine.Random.Range(0.7f, 1.3f);
+                particles[i].startLifetime = duration;
+                particles[i].remainingLifetime = duration;
+            }
+
+            host.SetActive(true);
+            burst.Play();
+            burst.SetParticles(particles, count);
+            StartCoroutine(FadeBurst(burst, duration));
+        }
+
+        private IEnumerator FadeBurst(ParticleSystem burst, float duration)
+        {
+            int maxCount = Mathf.Max(1, burst.main.maxParticles);
+            var particles = new ParticleSystem.Particle[maxCount];
+            float elapsed = 0f;
+
+            while (burst != null && elapsed < duration)
+            {
+                elapsed += Time.deltaTime;
+                float fraction = Mathf.Clamp01(elapsed / duration);
+                int count = burst.GetParticles(particles);
+
+                for (int i = 0; i < count; i++)
+                {
+                    // Shrinking is visible even with opaque particle materials.
+                    // Alpha fade also works when the material supports transparency.
+                    particles[i].startSize = strokeSize * (1f - fraction);
+                    Color color = particles[i].startColor;
+                    color.a = 1f - fraction;
+                    particles[i].startColor = color;
+                }
+
+                burst.SetParticles(particles, count);
+                yield return null;
+            }
+
+            if (burst != null)
+                Destroy(burst.gameObject);
         }
 
         private void ClearDrawing()

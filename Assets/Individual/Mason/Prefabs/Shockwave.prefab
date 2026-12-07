@@ -135,6 +135,8 @@ GameObject:
   - component: {fileID: 2756917644261988815}
   - component: {fileID: 4980847211728885857}
   - component: {fileID: 1195197606392783053}
+  - component: {fileID: 5481205198483829756}
+  - component: {fileID: 1528827693786562283}
   m_Layer: 0
   m_Name: Shockwave
   m_TagString: Untagged
@@ -269,3 +271,36 @@ MonoBehaviour:
   armDelaySeconds: 0.25
   minimumHandDistanceFromBody: 0.15
   velocitySmoothing: 0.45
+  debugPush: 0
+--- !u!114 &5481205198483829756
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3099523238222746493}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea0fc94aea605d344a90c1c006b56f91, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Mason.SpellFeedback
+  spawnSound: {fileID: 8300000, guid: 8f3d47b19f0f1ef4298844d1d520b27f, type: 3}
+  throwSound: {fileID: 8300000, guid: 7d30e85d6ee3ba04ebf7b0d145225b41, type: 3}
+  impactSound: {fileID: 8300000, guid: ecfc5f57134fdcc41a2d71dcb85bc47d, type: 3}
+  volume: 0.8
+  minDistance: 1
+  maxDistance: 20
+--- !u!114 &1528827693786562283
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3099523238222746493}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 18cf9d07e3b40c145ad9ef84614c677c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Mason.SpellSpawnEase
+  visualRoot: {fileID: 6461882076731484039}
+  duration: 0.35

@@ -1,9 +1,7 @@
 using System;
 using System.Collections.Generic;
-using System.Reflection;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using Rowland;
 
 namespace Mason
 {
@@ -21,6 +19,11 @@ namespace Mason
         [SerializeField, Min(0.1f)] private float cylinderRadius = 0.7f;
         [SerializeField, Min(2)] private int sampleCount = 64;
         [SerializeField, Min(0f)] private float recognitionThreshold = 0.25f;
+
+        [Header("Recognition Audio")]
+        [SerializeField] private AudioClip recognizedSound;
+        [SerializeField] private AudioClip unrecognizedSound;
+        [SerializeField, Range(0f, 1f)] private float feedbackVolume = 0.8f;
 
         private readonly Dictionary<string, List<Vector3>> templates =
             new Dictionary<string, List<Vector3>>();
@@ -66,6 +69,7 @@ namespace Mason
             if (templates.Count == 0)
             {
                 Debug.LogWarning("No valid spell templates. Configure Spells on SpellCaster.");
+                PlayRecognitionSound(unrecognizedSound, startingPoint);
                 return;
             }
 
@@ -89,12 +93,34 @@ namespace Mason
             if (winner != null && best <= recognitionThreshold)
             {
                 Debug.Log($"Recognized {winner} (distance {best:F3})");
+                PlayRecognitionSound(recognizedSound, startingPoint);
                 spellCaster?.Cast(winner);
             }
             else
             {
                 Debug.Log($"Unknown gesture; closest: {winner} (distance {best:F3})");
+                PlayRecognitionSound(unrecognizedSound, startingPoint);
             }
+        }
+
+        private void PlayRecognitionSound(AudioClip clip, Vector3 worldPosition)
+        {
+            if (clip == null)
+                return;
+
+            // Independent AudioSource persists if another spell spawns or
+            // the user immediately begins another drawing.
+            GameObject host = new GameObject("Gesture Feedback - " + clip.name);
+            host.transform.position = worldPosition;
+            AudioSource source = host.AddComponent<AudioSource>();
+            source.playOnAwake = false;
+            source.clip = clip;
+            source.volume = feedbackVolume;
+            source.spatialBlend = 1f;
+            source.minDistance = 1f;
+            source.maxDistance = 20f;
+            source.Play();
+            Destroy(host, clip.length + 0.2f);
         }
 
         public void RebuildTemplates()
