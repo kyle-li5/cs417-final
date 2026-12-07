@@ -31,6 +31,37 @@ Transform:
   m_Children: []
   m_Father: {fileID: 5978367706938949869}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &3162410445136142972
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7362466188302486779}
+  m_Layer: 0
+  m_Name: HandHoldPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7362466188302486779
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3162410445136142972}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.00000012665984, y: -0.00000046193588, z: 0.00000006705521, w: 1}
+  m_LocalPosition: {x: 0.0101, y: 0.0697, z: 0.0127}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5511281118561173347}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &3272643548166459276
 GameObject:
   m_ObjectHideFlags: 0
@@ -42,6 +73,8 @@ GameObject:
   - component: {fileID: 5978367706938949869}
   - component: {fileID: 5750332537665109347}
   - component: {fileID: 2168165718090850364}
+  - component: {fileID: 9162567129794846060}
+  - component: {fileID: 6246336872107946922}
   m_Layer: 0
   m_Name: Boss
   m_TagString: Untagged
@@ -109,18 +142,20 @@ MonoBehaviour:
   - {fileID: 0}
   - {fileID: 0}
   - {fileID: 0}
+  playerGestureDrawer: {fileID: 0}
+  handHoldPoint: {fileID: 7362466188302486779}
   playerIsDrawingSpell: 0
-  phaseOneProjectile: {fileID: 0}
-  phaseTwoProjectile: {fileID: 0}
+  phaseOneProjectile: {fileID: 3123180537695134538, guid: 68777929a281b9543959085ffb3885b7, type: 3}
+  phaseTwoProjectile: {fileID: 1941415895614397285, guid: 0913ae834fb1345428fa6e6d400f8e18, type: 3}
   hitParticlePrefab: {fileID: 0}
   telegraphParticle: {fileID: 0}
   maxHealth: 1000
   currentHealth: 0
   staggerTimer: 0
   attackCooldown: 3.5
-  aggroRange: 18
-  optimalMinRange: 5
-  optimalMaxRange: 10
+  aggroRange: 35
+  optimalMinRange: 10
+  optimalMaxRange: 18
   baseSpeed: 3.5
   phaseTwoSpeed: 5.5
   enragedSpeed: 7
@@ -133,9 +168,36 @@ MonoBehaviour:
   telegraphClip: {fileID: 0}
   hitClip: {fileID: 0}
   phaseTwoRoarDuration: 2.5
+  phaseTwoAgonyDuration: 3.7
   phaseTwoEffect: {fileID: 0}
   phaseTwoShockwavePrefab: {fileID: 0}
   phaseTwoEmissionColor: {r: 2.5, g: 0.1, b: 0.1, a: 1}
+  phaseTwoVisuals:
+  - {fileID: 6446452741083097367}
+  phaseTwoOutlineThickness: 0.03
+  enragedPulseColor: {r: 0.30228198, g: 0.035646453, b: 0.038340364, a: 1}
+  enragedPulseSpeed: 10
+  enragedAnimSpeed: 1.18
+  enragedBurstPrefab: {fileID: 0}
+  meleeStandOffDistance: 6.5
+  meleeRange: 8.5
+  meleeHitRadius: 3.5
+  jumpSlamMinRange: 11
+  jumpSlamMaxRange: 22
+  meleeDamage: 20
+  slamDamage: 35
+  slamRadius: 9
+  deathDestroyDelay: 4.58
+  meleeClip: {fileID: 0}
+  slamClip: {fileID: 0}
+  deathClip: {fileID: 0}
+  slamParticlePrefab: {fileID: 0}
+  maxPoise: 100
+  currentPoise: 0
+  staggerDuration: 2.16
+  poiseDecayDelay: 5
+  poiseDecayRate: 12
+  stunClip: {fileID: 0}
   isPatrolling: 0
   isChasing: 0
   isRetreating: 0
@@ -144,7 +206,128 @@ MonoBehaviour:
   isPhaseTwo: 0
   isEnraged: 0
   isStaggered: 0
+  isStunned: 0
   agent: {fileID: 5750332537665109347}
+--- !u!82 &9162567129794846060
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3272643548166459276}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 1
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+--- !u!136 &6246336872107946922
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3272643548166459276}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 1.4674269
+  m_Height: 7.8208137
+  m_Direction: 1
+  m_Center: {x: -0.026751041, y: 3.4104068, z: 0.61233795}
 --- !u!1 &4421946299268362070
 GameObject:
   m_ObjectHideFlags: 0
@@ -272,7 +455,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &2869323416194070111
 Transform:
   m_ObjectHideFlags: 0
@@ -458,13 +641,27 @@ PrefabInstance:
       propertyPath: m_ApplyRootMotion
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5058093323221141512, guid: 59ae20cc72efc2b46a57d364dec3ab66, type: 3}
+      propertyPath: m_Materials.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 5058093323221141512, guid: 59ae20cc72efc2b46a57d364dec3ab66, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: a0ce259bb5983f244b1fd55c1640ad0b, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:
     - targetCorrespondingSourceObject: {fileID: 4792791649270614171, guid: 59ae20cc72efc2b46a57d364dec3ab66, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2869323416194070111}
-    m_AddedComponents: []
+    - targetCorrespondingSourceObject: {fileID: 779384267869798971, guid: 59ae20cc72efc2b46a57d364dec3ab66, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7362466188302486779}
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2279992146797691042, guid: 59ae20cc72efc2b46a57d364dec3ab66, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3016885289617728901}
   m_SourcePrefab: {fileID: 100100000, guid: 59ae20cc72efc2b46a57d364dec3ab66, type: 3}
 --- !u!137 &44218176913847632 stripped
 SkinnedMeshRenderer:
@@ -481,8 +678,30 @@ Animator:
   m_CorrespondingSourceObject: {fileID: 4760257248213794914, guid: 59ae20cc72efc2b46a57d364dec3ab66, type: 3}
   m_PrefabInstance: {fileID: 5092706028476153176}
   m_PrefabAsset: {fileID: 0}
+--- !u!4 &5511281118561173347 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 779384267869798971, guid: 59ae20cc72efc2b46a57d364dec3ab66, type: 3}
+  m_PrefabInstance: {fileID: 5092706028476153176}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &5927604955122853696 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1508697540956969496, guid: 59ae20cc72efc2b46a57d364dec3ab66, type: 3}
   m_PrefabInstance: {fileID: 5092706028476153176}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &6415595241969106426 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2279992146797691042, guid: 59ae20cc72efc2b46a57d364dec3ab66, type: 3}
+  m_PrefabInstance: {fileID: 5092706028476153176}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &3016885289617728901
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6415595241969106426}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 119efaa334447504e963145e536cff76, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossAnimationEvents
