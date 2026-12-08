@@ -332,6 +332,8 @@ GameObject:
   - component: {fileID: 8198969609832587495}
   - component: {fileID: 8307683283295846821}
   - component: {fileID: 3029373238545444630}
+  - component: {fileID: 5501529193452202295}
+  - component: {fileID: 4609849856503399518}
   m_Layer: 5
   m_Name: Canvas
   m_TagString: Untagged
@@ -423,6 +425,34 @@ MonoBehaviour:
   m_BlockingMask:
     serializedVersion: 2
     m_Bits: 4294967295
+--- !u!225 &5501529193452202295
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8093361920789513520}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
+--- !u!114 &4609849856503399518
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8093361920789513520}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 94fb7493993197348935b373759772b9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CanvasDistanceFade
+  target: {fileID: 0}
+  fullVisibleDistance: 3
+  invisibleDistance: 8
+  disableInteractionWhenHidden: 1
 --- !u!1001 &3140818511342184851
 PrefabInstance:
   m_ObjectHideFlags: 0

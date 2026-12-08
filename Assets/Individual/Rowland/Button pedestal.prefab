@@ -13,6 +13,8 @@ GameObject:
   - component: {fileID: 5232563415852808575}
   - component: {fileID: 5536637014479322942}
   - component: {fileID: 7494201768003955828}
+  - component: {fileID: 8308457599278587916}
+  - component: {fileID: 8419853915592053996}
   m_Layer: 5
   m_Name: Canvas
   m_TagString: Untagged
@@ -121,6 +123,34 @@ MonoBehaviour:
   affordableColor: {r: 0, g: 1, b: 0, a: 1}
   unaffordableColor: {r: 1, g: 0, b: 0, a: 1}
   faceCamera: 0
+--- !u!225 &8308457599278587916
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 782967492042668609}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
+--- !u!114 &8419853915592053996
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 782967492042668609}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 94fb7493993197348935b373759772b9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CanvasDistanceFade
+  target: {fileID: 0}
+  fullVisibleDistance: 3
+  invisibleDistance: 8
+  disableInteractionWhenHidden: 1
 --- !u!1 &1701952664381534453
 GameObject:
   m_ObjectHideFlags: 0
@@ -999,7 +1029,7 @@ AudioSource:
   m_GameObject: {fileID: 8557910888082647872}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 6916833514232044904, guid: 5789c77a5168dbd47831513a54db0b4c, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
