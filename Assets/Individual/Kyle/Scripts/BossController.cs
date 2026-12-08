@@ -19,6 +19,11 @@ namespace Kyle
         public Transform[] patrolWaypoints;
         public GestureDrawer playerGestureDrawer;
         public Transform handHoldPoint;
+        public CharacterController playerController;
+        public float knockbackDistance = 1.5f;
+        public float knockbackDuration = 0.18f;
+
+        private Coroutine knockbackRoutine;
 
         public bool playerIsDrawingSpell; // linked to spell system
 
@@ -66,6 +71,11 @@ namespace Kyle
         public ParticleSystem phaseTwoShockwavePrefab;
         [ColorUsage(true, true)]
         public Color phaseTwoEmissionColor = new Color(2.5f, 0.1f, 0.1f);
+        public float phaseTwoStompDelay = 1.6f;
+
+        public float minAuraEmissionRate = 15f;
+        public float maxAuraEmissionRate = 95f;
+        private ParticleSystem auraPs;
 
         private bool isTransitioning;
 
@@ -138,6 +148,8 @@ namespace Kyle
         private GameObject heldRock;
         private bool rockReleased;
         private bool orbsReleased;
+        private bool isEnragedSlamming; 
+        private bool jumpSlamImpacted;
 
         public event Action<ElementType, Vector3> OnElementHit;
 
@@ -156,6 +168,27 @@ namespace Kyle
                 if (mats.Length > 0) bossBodyMat = mats[0];
                 if (mats.Length > 1) bossOutlineMat = mats[1];
             }
+
+            if (telegraphParticle != null && !telegraphParticle.gameObject.scene.IsValid())
+            {
+                Transform socket = handHoldPoint != null ? handHoldPoint : (castPoint != null ? castPoint : transform);
+                telegraphParticle = Instantiate(telegraphParticle, socket);
+                telegraphParticle.transform.localPosition = Vector3.zero;
+                telegraphParticle.transform.localRotation = Quaternion.identity;
+            }
+
+            if (phaseTwoEffect != null && !phaseTwoEffect.scene.IsValid())
+            {
+                phaseTwoEffect = Instantiate(phaseTwoEffect, transform);
+                phaseTwoEffect.transform.localPosition = Vector3.zero;
+                phaseTwoEffect.transform.localRotation = Quaternion.identity;
+                phaseTwoEffect.SetActive(false);
+            }
+
+            if (phaseTwoEffect != null)
+            {
+                auraPs = phaseTwoEffect.GetComponentInChildren<ParticleSystem>(true);
+            }
         }
 
         private void Start()
@@ -163,6 +196,8 @@ namespace Kyle
             if (player == null && Camera.main != null)
             {
                 player = Camera.main.transform;
+                if (playerController == null)
+                    playerController = player.GetComponentInParent<CharacterController>();
             }
         }
 
@@ -179,6 +214,14 @@ namespace Kyle
                     bossBodyMat.SetColor("_EmissionColor", Color.Lerp(phaseTwoEmissionColor, enragedPulseColor, pulse));
                 if (bossOutlineMat != null)
                     bossOutlineMat.SetFloat("_Thickness", Mathf.Lerp(phaseTwoOutlineThickness, phaseTwoOutlineThickness * 1.5f, pulse));
+            }
+
+            if (auraPs != null && phaseTwoEffect != null && phaseTwoEffect.activeInHierarchy)
+            {
+                float poiseRatio = maxPoise > 0f ? Mathf.Clamp01(currentPoise / maxPoise) : 0f;
+                float baseFloor = isEnraged ? maxAuraEmissionRate * 0.6f : minAuraEmissionRate;
+                var emission = auraPs.emission;
+                emission.rateOverTime = Mathf.Lerp(baseFloor, maxAuraEmissionRate, poiseRatio);
             }
 
             if (animator != null)
@@ -369,7 +412,12 @@ namespace Kyle
             ClearCombatMovementFlags();
 
             if (telegraphClip != null) audioSource.PlayOneShot(telegraphClip);
-            if (telegraphParticle != null) telegraphParticle.Play();
+            if (telegraphParticle != null)
+            {
+                telegraphParticle.gameObject.SetActive(true);
+                telegraphParticle.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+                telegraphParticle.Play(true);
+            }
 
             if (!isPhaseTwo)
             {
@@ -449,7 +497,7 @@ namespace Kyle
 
             if (useJumpSlam)
             {
-                Debug.Log("jump slam");
+                jumpSlamImpacted = false;
                 if (animator != null) animator.SetTrigger("JumpAttack");
                 if (telegraphClip != null) audioSource.PlayOneShot(telegraphClip);
 
@@ -474,17 +522,32 @@ namespace Kyle
                         transform.position = nextPos;
                     yield return null;
                 }
+                
+                float impactTimeout = 0f;
+                while (!jumpSlamImpacted && impactTimeout < 2.0f)
+                {
+                    impactTimeout += Time.deltaTime;
+                    yield return null;
+                }
 
                 if (slamClip != null) audioSource.PlayOneShot(slamClip);
-                TriggerVRHaptics(1.0f, 0.25f);
+                TriggerVRHaptics(0.5f, 0.15f);
 
                 if (slamParticlePrefab != null)
-                    Instantiate(slamParticlePrefab, transform.position, Quaternion.identity);
+                {
+                    ParticleSystem slamVfx = Instantiate(slamParticlePrefab, transform.position, Quaternion.identity);
+                    ShockwaveRing ring = slamVfx.GetComponentInChildren<ShockwaveRing>();
+                    if (ring != null)
+                    {
+                        ring.endRadius = slamRadius;
+                        ring.ConfigureHit(player, slamDamage, HandleShockwaveHit);
+                    }
+                }
 
-                if (HorizontalDistance(transform.position, player.position) <= slamRadius)
-                    Debug.Log($"Boss Jump Slam hit player for {slamDamage}!");
+                //if (HorizontalDistance(transform.position, player.position) <= slamRadius)
+                //    Debug.Log($"Boss Jump Slam hit player for {slamDamage}!");
 
-                yield return new WaitForSeconds(1.1f);
+                yield return new WaitForSeconds(0.8f);
             }
             else
             {
@@ -496,11 +559,15 @@ namespace Kyle
 
                 Vector3 strikeCenter = transform.position + transform.forward * (meleeStandOffDistance * 0.85f);
                 if (HorizontalDistance(strikeCenter, player.position) <= meleeHitRadius)
+                {
+                    PushPlayerBack(knockbackDistance * 0.6f);
                     Debug.Log($"Boss {trigger} hit player for {meleeDamage}!");
+                }
 
                 yield return new WaitForSeconds(0.8f);
             }
 
+            isEnragedSlamming = false;
             attackCooldown = isEnraged ? 1.5f : 2.0f;
             SetFlag(ref isAttacking, false, null, Color.white, null);
         }
@@ -532,7 +599,17 @@ namespace Kyle
             if (element == ElementType.Ice)
                 slowTimer = 3.0f;
 
-            if (applyPoise && !isStaggered && !isStunned)
+            bool willEnterPhaseTwo = !isPhaseTwo && (currentHealth / maxHealth) <= 0.5f;
+            bool willEnrage = !isEnraged && (currentHealth / maxHealth) <= 0.2f;
+
+            if (willEnterPhaseTwo || willEnrage)
+            {
+                currentPoise = 0f;
+                UpdateStatTrackingFlags();
+                return;
+            }
+
+            if (applyPoise && !isStaggered && !isStunned && !isEnragedSlamming)
             {
                 currentPoise += GetPoiseDamage(element, amount);
                 if (currentPoise >= maxPoise)
@@ -556,7 +633,7 @@ namespace Kyle
 
         private void TriggerStagger(float duration)
         {
-            if (isDead || isTransitioning || isStunned) return;
+            if (isDead || isTransitioning || isStunned || isEnragedSlamming) return;
 
             CancelActiveAttack();
             staggerTimer = duration;
@@ -585,29 +662,44 @@ namespace Kyle
             {
                 SetFlag(ref isEnraged, true, "IsEnraged", Color.red, enragedClip);
                 OnEnragedStarted?.Invoke();
+                TriggerVRHaptics(0.9f, 0.7f);
 
-                TriggerVRHaptics(0.9f, 1.6f);
-
-                if (animator != null) animator.speed = enragedAnimSpeed;
+                if (animator != null)
+                {
+                    animator.ResetTrigger("Stagger");
+                    animator.speed = enragedAnimSpeed;
+                }
                 if (enragedBurstPrefab != null)
-                    Instantiate(enragedBurstPrefab, transform.position + Vector3.up * 1.5f, Quaternion.identity);
+                    Instantiate(enragedBurstPrefab, transform.position + Vector3.up * 4.5f, Quaternion.identity);
 
                 CancelActiveAttack();
                 SetFlag(ref isStaggered, false, "IsStaggered", Color.white, null);
                 SetFlag(ref isStunned, false, "IsStunned", Color.white, null);
 
+                isEnragedSlamming = true;
                 attackCooldown = 0f;
                 attackRoutine = StartCoroutine(PerformMeleeAttack(useJumpSlam: true));
+
+                if (auraPs != null)
+                {
+                    var main = auraPs.main;
+                    main.startSpeed = new ParticleSystem.MinMaxCurve(7f, 13f);
+                }
             }
         }
 
         private IEnumerator EnterPhaseTwoRoutine()
         {
             SetFlag(ref isStunned, false, "IsStunned", Color.white, null);
+            SetFlag(ref isStaggered, false, "IsStaggered", Color.white, null);
 
             isTransitioning = true;
 
-            if (attackRoutine != null) StopCoroutine(attackRoutine);
+            if (attackRoutine != null)
+            {
+                StopCoroutine(attackRoutine);
+                attackRoutine = null;
+            }
             ClearHeldRock();
             ClearChargeOrb();
 
@@ -616,38 +708,56 @@ namespace Kyle
             agent.isStopped = true;
             agent.ResetPath();
 
-            if (animator != null) animator.SetTrigger("Agony");
+            if (animator != null)
+            {
+                animator.ResetTrigger("Stagger");
+                animator.SetTrigger("Agony");
+            }
             yield return new WaitForSeconds(phaseTwoAgonyDuration);
 
             SetFlag(ref isPhaseTwo, true, "IsPhaseTwo", new Color(1f, 0.4f, 0f), phaseTwoClip);
             OnPhaseTwoStarted?.Invoke();
-
             if (animator != null) animator.SetTrigger("Roar");
-            TriggerVRHaptics(0.65f, 2.5f);
+
+            yield return new WaitForSeconds(phaseTwoStompDelay);
+
+            TriggerVRHaptics(0.75f, 1.5f);
 
             if (phaseTwoShockwavePrefab != null)
-                Instantiate(phaseTwoShockwavePrefab, transform.position, Quaternion.identity);
+            {
+                ParticleSystem stompVfx = Instantiate(phaseTwoShockwavePrefab, transform.position, Quaternion.identity);
+                ShockwaveRing ring = stompVfx.GetComponentInChildren<ShockwaveRing>();
+                if (ring != null)
+                {
+                    ring.ConfigureHit(player, 0f, HandlePhaseTwoStompArrival);
+                }
+            }
+
             if (phaseTwoEffect != null)
+            {
                 phaseTwoEffect.SetActive(true);
+                foreach (var ps in phaseTwoEffect.GetComponentsInChildren<ParticleSystem>(true))
+                    ps.Play(true);
+            }
 
             foreach (GameObject vfx in phaseTwoVisuals)
+            {
                 if (vfx != null) vfx.SetActive(true);
+            }
 
-            Material[] mats = bossRenderer != null ? bossRenderer.materials : null;
-            Material mat = (mats != null && mats.Length > 0) ? mats[0] : null;
-            Material outlineMat = (mats != null && mats.Length > 1) ? mats[1] : null;
-            if (mat != null) mat.EnableKeyword("_EMISSION");
+            if (bossBodyMat != null) bossBodyMat.EnableKeyword("_EMISSION");
 
+            float remainingRoar = Mathf.Max(0.5f, phaseTwoRoarDuration - phaseTwoStompDelay);
             float elapsed = 0f;
-            while (elapsed < phaseTwoRoarDuration)
+            while (elapsed < remainingRoar)
             {
                 elapsed += Time.deltaTime;
-                float t = Mathf.Clamp01(elapsed / (phaseTwoRoarDuration * 0.6f));
+                float t = Mathf.Clamp01(elapsed / (remainingRoar * 0.6f));
 
-                if (mat != null)
-                    mat.SetColor("_EmissionColor", Color.Lerp(Color.black, phaseTwoEmissionColor, t));
-                if (outlineMat != null)
-                    outlineMat.SetFloat("_Thickness", Mathf.Lerp(0f, phaseTwoOutlineThickness, t));
+                if (bossBodyMat != null)
+                    bossBodyMat.SetColor("_EmissionColor", Color.Lerp(Color.black, phaseTwoEmissionColor, t));
+                if (bossOutlineMat != null)
+                    bossOutlineMat.SetFloat("_Thickness", Mathf.Lerp(0f, phaseTwoOutlineThickness, t));
 
                 yield return null;
             }
@@ -819,6 +929,23 @@ namespace Kyle
             }
         }
 
+        private void HandleShockwaveHit(float damage)
+        {
+            TriggerVRHaptics(1.0f, 0.3f);
+            PushPlayerBack(knockbackDistance);
+            Debug.Log($"Boss Jump Slam wave hit player for {damage}!");
+        }
+        private void HandlePhaseTwoStompArrival(float damage)
+        {
+            TriggerVRHaptics(0.95f, 0.4f);
+            if (damage > 0f)
+                Debug.Log($"Boss Phase 2 Stomp wave hit player for {damage}!");
+        }
+        public void OnJumpSlamImpact()
+        {
+            jumpSlamImpacted = true;
+        }
+
         private void Die()
         {
             if (animator != null) animator.speed = 1f;
@@ -851,6 +978,48 @@ namespace Kyle
 
             OnBossDefeated?.Invoke();
             Destroy(gameObject, deathDestroyDelay);
+        }
+
+        private void PushPlayerBack(float distance)
+        {
+            if (player == null) return;
+
+            Transform rigRoot = playerController != null ? playerController.transform : player.root;
+
+            Vector3 pushDir = player.position - transform.position;
+            pushDir.y = 0f;
+            if (pushDir.sqrMagnitude < 0.001f) pushDir = transform.forward;
+            pushDir.Normalize();
+
+            if (knockbackRoutine != null) StopCoroutine(knockbackRoutine);
+            knockbackRoutine = StartCoroutine(KnockbackRoutine(rigRoot, pushDir, distance, knockbackDuration));
+        }
+
+        private IEnumerator KnockbackRoutine(Transform rigRoot, Vector3 dir, float distance, float duration)
+        {
+            float elapsed = 0f;
+            float moved = 0f;
+
+            while (elapsed < duration)
+            {
+                elapsed += Time.deltaTime;
+                float t = Mathf.Clamp01(elapsed / Mathf.Max(0.01f, duration));
+
+                float eased = 1f - Mathf.Pow(1f - t, 2f);
+                float targetDist = distance * eased;
+                float step = targetDist - moved;
+                moved = targetDist;
+
+                Vector3 delta = dir * step;
+                if (playerController != null && playerController.enabled)
+                    playerController.Move(delta);
+                else
+                    rigRoot.position += delta;
+
+                yield return null;
+            }
+
+            knockbackRoutine = null;
         }
 
         private void SetFlag(ref bool flag, bool value, string animBool, Color cueColor, AudioClip clip)

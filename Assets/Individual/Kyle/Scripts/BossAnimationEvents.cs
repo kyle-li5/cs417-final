@@ -10,5 +10,6 @@ namespace Kyle {
         public void OnGrabRock() => boss?.OnGrabRock();
         public void OnReleaseRock() => boss?.OnReleaseRock();
         public void OnCastOrbs() => boss?.OnCastOrbs();
+        public void OnJumpSlamImpact() => boss?.OnJumpSlamImpact();
     }
 }
