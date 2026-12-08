@@ -8,9 +8,12 @@ EditorBuildSettings:
   - enabled: 0
     path: Assets/Scenes/Main Scene.unity
     guid: 99c9720ab356a0642a771bea13969a05
-  - enabled: 1
+  - enabled: 0
     path: Assets/Individual/Mason/Masontestscene.unity
     guid: 3dc0574383145d24c84c0f90037c88f7
+  - enabled: 1
+    path: Assets/Individual/Zhiting/Zhiting's testing scene.unity
+    guid: 08e145c1fae5e5e469fe7a5b892f028a
   m_configObjects:
     Unity.XR.Oculus.Settings: {fileID: 11400000, guid: d9a64754a498fb64e9e5cf559ba05cc8, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

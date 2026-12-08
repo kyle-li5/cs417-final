@@ -1,4 +1,3 @@
-using NUnit;
 using System.Collections;
 using UnityEngine;
 
@@ -9,11 +8,13 @@ public class ZT_MusicScore : MonoBehaviour
     [SerializeField] private AudioSource sourceA;
     [SerializeField] private AudioSource sourceB;
     [SerializeField] private float fadeTime = 2f;
-    [SerializeField] private float volume = 1f;
+    [SerializeField] private float volume = 0.75f;
 
     [Header("Enraged")]
     [SerializeField] private float enragedPitch = 1.15f;
     [SerializeField] private float pitchFadeTime = 2f;
+
+    [SerializeField] private float enragedVolume = 1f;
 
     private AudioSource current;
     private Coroutine running;
@@ -98,14 +99,16 @@ public class ZT_MusicScore : MonoBehaviour
 
     IEnumerator SpeedUp()
     {
-        float from = sourceA.pitch;
+        float fromPitch = current.pitch;
+        float fromVolume = current.volume;
         float t = 0f;
         while (t < pitchFadeTime)
         {
             t += Time.deltaTime;
-            float pitch = Mathf.Lerp(from, enragedPitch, t / pitchFadeTime);
+            float pitch = Mathf.Lerp(fromPitch, enragedPitch, t / pitchFadeTime);
             sourceA.pitch = pitch;
             sourceB.pitch = pitch;
+            current.volume = Mathf.Lerp(fromVolume, enragedVolume, t / pitchFadeTime);
             yield return null;
         }
     }

@@ -1575,6 +1575,10 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4152327554652394392, guid: 4bd6bf70c6581a441b2ce83af6b846de, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 5529995906322446642, guid: 4bd6bf70c6581a441b2ce83af6b846de, type: 3}
       propertyPath: m_AnchorMax.x
       value: 0
@@ -1671,6 +1675,10 @@ PrefabInstance:
       propertyPath: 'patches.Array.data[9]'
       value: 
       objectReference: {fileID: 2912790783533117042, guid: 465ab00a7259ec24ca18bed258b3faa2, type: 3}
+    - target: {fileID: 7216208771312152972, guid: 4bd6bf70c6581a441b2ce83af6b846de, type: 3}
+      propertyPath: volume
+      value: 0.75
+      objectReference: {fileID: 0}
     - target: {fileID: 7216208771312152972, guid: 4bd6bf70c6581a441b2ce83af6b846de, type: 3}
       propertyPath: 'stageTracks.Array.data[0]'
       value: 
