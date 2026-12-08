@@ -75,6 +75,8 @@ namespace Mason
         private uint nextParticleId = 1;
         private GameObject ownedParticleHost;
 
+        public bool IsDrawing => drawing;
+
         public bool TestMode => testMode;
         public event Action<List<Vector3>, Vector3, Vector3, Vector3, Vector3> GestureCompleted;
         // Event args: recorded world points, frame origin, frame forward, frame right, starting tip position.
