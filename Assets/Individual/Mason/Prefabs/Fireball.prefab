@@ -166,6 +166,7 @@ MonoBehaviour:
   spawnSound: {fileID: 8300000, guid: 0b9e9176a8bb74a469c82aa656015184, type: 3}
   throwSound: {fileID: 8300000, guid: 51ce217e128ef94469d3aa943e4a7a3d, type: 3}
   impactSound: {fileID: 8300000, guid: c12395c2c04cf794e9cb88b1d04b751a, type: 3}
+  sfxMixerGroup: {fileID: -4244214525590670297, guid: 028d50bfaa6bf804098d2b4c53355344, type: 2}
   volume: 0.8
   minDistance: 1
   maxDistance: 20

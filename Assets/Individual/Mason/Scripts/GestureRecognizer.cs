@@ -25,6 +25,9 @@ namespace Mason
         [SerializeField] private AudioClip unrecognizedSound;
         [SerializeField, Range(0f, 1f)] private float feedbackVolume = 0.8f;
 
+        public event Action<string> SpellRecognized;
+        public event Action GestureRejected;
+
         private readonly Dictionary<string, List<Vector3>> templates =
             new Dictionary<string, List<Vector3>>();
         private Vector3 frameOrigin;
@@ -70,6 +73,7 @@ namespace Mason
             {
                 Debug.LogWarning("No valid spell templates. Configure Spells on SpellCaster.");
                 PlayRecognitionSound(unrecognizedSound, startingPoint);
+                GestureRejected?.Invoke();
                 return;
             }
 
@@ -94,12 +98,14 @@ namespace Mason
             {
                 Debug.Log($"Recognized {winner} (distance {best:F3})");
                 PlayRecognitionSound(recognizedSound, startingPoint);
+                SpellRecognized?.Invoke(winner);
                 spellCaster?.Cast(winner);
             }
             else
             {
                 Debug.Log($"Unknown gesture; closest: {winner} (distance {best:F3})");
                 PlayRecognitionSound(unrecognizedSound, startingPoint);
+                GestureRejected?.Invoke();
             }
         }
 

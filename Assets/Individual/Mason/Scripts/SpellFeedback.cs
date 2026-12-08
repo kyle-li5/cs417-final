@@ -1,5 +1,6 @@
 
 using UnityEngine;
+using UnityEngine.Audio;
 
 namespace Mason
 {
@@ -9,6 +10,9 @@ namespace Mason
         [SerializeField] private AudioClip spawnSound;
         [SerializeField] private AudioClip throwSound;
         [SerializeField] private AudioClip impactSound;
+
+        [Header("Audio Mixer")]
+        [SerializeField] private AudioMixerGroup sfxMixerGroup;
 
         [Header("Settings")]
         [SerializeField, Range(0f, 1f)]
@@ -45,11 +49,14 @@ namespace Mason
             AudioSource source =
                 audioObject.AddComponent<AudioSource>();
 
+            // Route spell audio through the SFX mixer.
+            source.outputAudioMixerGroup = sfxMixerGroup;
+
             source.playOnAwake = false;
             source.clip = clip;
             source.volume = volume;
 
-            // 1 means fully spatialized 3D audio.
+            // 1 means fully 3D positional audio.
             source.spatialBlend = 1f;
             source.rolloffMode = AudioRolloffMode.Logarithmic;
             source.minDistance = minDistance;
