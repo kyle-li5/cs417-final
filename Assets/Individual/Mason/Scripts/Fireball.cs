@@ -1,11 +1,14 @@
 
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Kyle;
 
 namespace Mason
 {
     public class Fireball : MonoBehaviour
     {
+        [SerializeField] private float damage = 75f;
+
         [Header("Movement")]
         [SerializeField] private float launchSpeed = 12f;
         [SerializeField] private float lifetime = 5f;
@@ -98,12 +101,15 @@ namespace Mason
                 feedback?.OnImpact(transform.position);
             }
 
-
             Debug.Log(
                 $"Fireball hit {collision.gameObject.name}");
 
-            //environmental feedback
-            ZT_EnvironmentManager.Instance?.TriggerSpellCast("Fireball", transform.position);
+            Vector3 hitPos = collision.contactCount > 0
+                ? collision.GetContact(0).point
+                : transform.position;
+
+            collision.collider.GetComponentInParent<ISpellTarget>()
+                ?.TakeSpellDamage(damage, ElementType.Fire, hitPos);
 
             Destroy(gameObject);
         }

@@ -1,8 +1,11 @@
 using UnityEngine;
 
-public enum ElementType { Fire, Ice, Lightning, Earth }
-
-public interface ISpellTarget
+namespace Kyle
 {
-    void TakeSpellDamage(float amount, ElementType element, Vector3 hitPoint);
+    public enum ElementType { Fire, Ice, Lightning, Earth }
+
+    public interface ISpellTarget
+    {
+        void TakeSpellDamage(float amount, ElementType element, Vector3 hitPoint);
+    }
 }

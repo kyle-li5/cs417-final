@@ -1,5 +1,7 @@
 using System;
+using Unity.VectorGraphics;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace Rowland
 {
@@ -11,11 +13,16 @@ namespace Rowland
         [SerializeField] private double health = 100;
         [SerializeField] private double mana = 0;
         [SerializeField] private int points = 0;
-        [SerializeField] private double maxHealth = 100;
-        [SerializeField] private double maxMana  = 100;
-        [SerializeField] private double manaRegen = 0.5;
+        private int pointsBanked = 0;
+        [SerializeField] private double startMaxHealth = 100;
+        private double maxHealth;
+        [SerializeField] private double startMaxMana  = 100;
+        private double maxMana;
+        [SerializeField] private double startManaRegen = 0.5;
+        private double manaRegen;
         [SerializeField] private double cooldown = 0;
-        [SerializeField] private double cooldownTime = 1;
+        [SerializeField] private double startCooldownTime = 1;
+        private double cooldownTime;
 
         private void Awake()
         {
@@ -29,6 +36,10 @@ namespace Rowland
 
         private void Start()
         {
+            maxHealth = startMaxHealth;
+            maxMana = startMaxMana;
+            manaRegen = startManaRegen;
+            cooldownTime = startCooldownTime;
             onSpawn();
         }
 
@@ -47,7 +58,20 @@ namespace Rowland
 
         void onDeath()
         {
+            pointsBanked = points;
+            resetStats();
+            onSpawn();
+        }
 
+        public void resetStats()
+        {
+            SceneManager.LoadScene("DeathRoom");
+            maxHealth = startMaxHealth;
+            maxMana = startMaxMana;
+            manaRegen = startManaRegen;
+            cooldownTime = startCooldownTime;
+            SpellDictionary.Instance.setAll(false);
+            points = pointsBanked;
         }
 
         public bool isReady() {return !(cooldown > 0);}
@@ -58,14 +82,24 @@ namespace Rowland
         {
             health = _health;
             if (health > maxHealth) health = maxHealth;
-            if (health < 0) onDeath();
+            if (health <= 0) onDeath();
         }
 
         public void changeHealth(float _health)
         {
             health += _health;
             if (health > maxHealth) health = maxHealth;
-            if (health < 0) onDeath();
+            if (health <= 0) onDeath();
+        }
+
+        public void setMaxHealth(float _maxHealth)
+        {
+            if(_maxHealth > 0) maxHealth = _maxHealth;
+        }
+
+        public void changeMaxHealth(float _maxHealth)
+        {
+            if (maxHealth +_maxHealth > 0) { maxHealth += _maxHealth; }
         }
 
         public void setMana(float _mana)
@@ -80,6 +114,16 @@ namespace Rowland
             mana += _mana;
             if (mana > maxMana) mana = maxMana;
             if (mana < 0) mana = 0;
+        }
+
+        public void setMaxMana(float _maxMana)
+        {
+            if (_maxMana > 0) maxMana = _maxMana;
+        }
+
+        public void changeMaxMana(float _maxMana)
+        {
+            if (maxMana + _maxMana > 0) { maxMana += _maxMana; }
         }
 
         public void setPoints(int _points) {points = _points;}
@@ -99,5 +143,9 @@ namespace Rowland
         public double getMana() { return mana; }
 
         public int getPoints() { return points; }
+        public double getMaxHealth() { return maxHealth; }
+        public double getMaxMana() { return maxMana; }
+        public double getRegen() { return manaRegen; }
+        public double getCooldownTime() { return cooldownTime; }
     }
 }
