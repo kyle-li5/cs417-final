@@ -190,6 +190,10 @@ namespace Mason
                 characterController.enabled = true;
 
             Debug.Log("Teleported to " + landingPoint);
+
+            //environmental feedback
+            ZT_EnvironmentManager.Instance?.TriggerSpellCast("Teleport", landingPoint);
+
             Destroy(gameObject);
         }
 

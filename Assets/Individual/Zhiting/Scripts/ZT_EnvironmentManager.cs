@@ -41,12 +41,13 @@ public class ZT_EnvironmentManager : MonoBehaviour
     [SerializeField, Range(0f, 1f)] private float testBestProgress = 0f;
     public int MaxStage => thresholds.Length + 1;
     private static int lastShownStage = 0;
+    private static float bestProgress;
     public int TargetStage { get; private set; }
 
     // play death
     public event Action PlayerDied;
 
-    [Header("Play time")]
+
     private static float playTime;
     public float PlayTime => playTime;
 
@@ -59,7 +60,7 @@ public class ZT_EnvironmentManager : MonoBehaviour
             return;
         }
         Instance = this;
-        TargetStage = StageFromProgress(testBestProgress);
+        TargetStage = StageFromProgress(Mathf.Max(bestProgress, testBestProgress));
     }
 
     IEnumerator Start()
@@ -145,6 +146,7 @@ public class ZT_EnvironmentManager : MonoBehaviour
         BossHealth = Mathf.Clamp01(current / max);
         Debug.Log($"[Env] Boss health -> {BossHealth:0.00}");
         BossHealthChanged?.Invoke(BossHealth);
+        bestProgress = Mathf.Max(bestProgress, 1f - BossHealth);
     }
 
     void Update()

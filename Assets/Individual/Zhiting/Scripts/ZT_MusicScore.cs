@@ -11,7 +11,7 @@ public class ZT_MusicScore : MonoBehaviour
     [SerializeField] private float volume = 0.75f;
 
     [Header("Enraged")]
-    [SerializeField] private float enragedPitch = 1.15f;
+    [SerializeField] private float enragedPitch = 1.25f;
     [SerializeField] private float pitchFadeTime = 2f;
 
     [SerializeField] private float enragedVolume = 1f;

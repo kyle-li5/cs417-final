@@ -190,6 +190,10 @@ namespace Mason
 
             feedback?.OnImpact(center);
             SpawnBlastVisual(center);
+
+            //environmental feedback
+            ZT_EnvironmentManager.Instance?.TriggerSpellCast("Shockwave", center);
+
             Destroy(gameObject);
         }
 

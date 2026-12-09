@@ -98,8 +98,12 @@ namespace Mason
                 feedback?.OnImpact(transform.position);
             }
 
+
             Debug.Log(
                 $"Fireball hit {collision.gameObject.name}");
+
+            //environmental feedback
+            ZT_EnvironmentManager.Instance?.TriggerSpellCast("Fireball", transform.position);
 
             Destroy(gameObject);
         }
