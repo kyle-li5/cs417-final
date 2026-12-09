@@ -141,7 +141,7 @@ Rigidbody:
   m_IsKinematic: 0
   m_Interpolate: 0
   m_Constraints: 0
-  m_CollisionDetection: 1
+  m_CollisionDetection: 2
 --- !u!114 &4496677829035497039
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -154,12 +154,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dcc4b079ce6bd5744a5253d350097c6f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossProjectile
-  maxHealth: 40
-  currentHealth: 0
+  maxProjectileHealth: 25
+  projectileHealth: 0
   maxLifetime: 6
   remainingLifetime: 0
   scaleGrowthRate: 0.15
-  damageToPlayer: 15
+  damageToPlayer: 25
   playerTag: Player
   destroyVfxPrefab: {fileID: 0}
   destroyClip: {fileID: 0}

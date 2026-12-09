@@ -2,6 +2,7 @@ using System;
 using Unity.VectorGraphics;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using System.Collections;
 
 namespace Rowland
 {
@@ -58,9 +59,14 @@ namespace Rowland
 
         void onDeath()
         {
+            ZT_EnvironmentManager.Instance.TriggerPlayerDied();
+            StartCoroutine(delayDeath());
+        }
+
+        IEnumerator delayDeath() {
+            yield return new WaitForSeconds(2f);
             pointsBanked = points;
             resetStats();
-            onSpawn();
         }
 
         public void resetStats()
@@ -72,6 +78,9 @@ namespace Rowland
             cooldownTime = startCooldownTime;
             SpellDictionary.Instance.setAll(false);
             points = pointsBanked;
+            health = maxHealth;
+            mana = maxMana;
+            cooldown = 0;
         }
 
         public bool isReady() {return !(cooldown > 0);}
@@ -82,6 +91,8 @@ namespace Rowland
         {
             health = _health;
             if (health > maxHealth) health = maxHealth;
+            if (health < maxHealth*0.25) ZT_EnvironmentManager.Instance.SetPlayerLowHealth(true);
+            else ZT_EnvironmentManager.Instance.SetPlayerLowHealth(false);
             if (health <= 0) onDeath();
         }
 
@@ -89,6 +100,8 @@ namespace Rowland
         {
             health += _health;
             if (health > maxHealth) health = maxHealth;
+            if (health < maxHealth*0.25) ZT_EnvironmentManager.Instance.SetPlayerLowHealth(true);
+            else ZT_EnvironmentManager.Instance.SetPlayerLowHealth(false);
             if (health <= 0) onDeath();
         }
 

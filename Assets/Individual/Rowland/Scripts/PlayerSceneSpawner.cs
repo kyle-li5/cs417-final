@@ -41,7 +41,7 @@ namespace Rowland
             }
 
             Instance = this;
-            DontDestroyOnLoad(gameObject);
+            // DontDestroyOnLoad(gameObject);
 
             characterController = GetComponent<CharacterController>();
             rb = GetComponent<Rigidbody>();
