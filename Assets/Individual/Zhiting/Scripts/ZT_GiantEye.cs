@@ -42,16 +42,19 @@ public class ZT_GiantEye : MonoBehaviour
     private float stareTimer;
     private bool staringBack;
     private bool secretRevealed;
+    private bool defeated;
 
     void OnEnable()
     {
         env = ZT_EnvironmentManager.Instance;
         if (env != null) env.BossHealthChanged += OnBossHealth;
+        if (env != null) env.BossDefeated += OnBossDefeated;
     }
 
     void OnDisable()
     {
         if (env != null) env.BossHealthChanged -= OnBossHealth;
+        if (env != null) env.BossDefeated -= OnBossDefeated;
     }
 
     void Start()
@@ -68,7 +71,7 @@ public class ZT_GiantEye : MonoBehaviour
 
     void OnBossHealth(float health)
     {
-        if (!appeared && health <= appearAtHealth)
+        if (!defeated && !appeared && health <= appearAtHealth)
         {
             appeared = true;
             visual.SetActive(true);
@@ -109,5 +112,14 @@ public class ZT_GiantEye : MonoBehaviour
         float speed = staringBack ? effectInSpeed : effectOutSpeed;
         dizzyVolume.weight = Mathf.MoveTowards(dizzyVolume.weight, goal, speed * Time.deltaTime);
         tinnitus.volume = dizzyVolume.weight;
+    }
+
+    void OnBossDefeated()
+    {
+        defeated = true;
+        appeared = false;
+        visual.SetActive(false);
+        dizzyVolume.weight = 0f;
+        tinnitus.volume = 0f;
     }
 }
