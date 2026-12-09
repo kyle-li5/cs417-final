@@ -67,6 +67,8 @@ AudioMixerController:
     name: AmbienceVol
   - guid: d56c97e017a644647b1ddffe16f94736
     name: MusicVol
+  - guid: 238d2ffe47bce8d458491aa246fedec8
+    name: MusicReverb
   - guid: 4e8ffd78eae094243abdac2f1334f581
     name: SFXVol
   m_AudioMixerGroupViews:
@@ -123,7 +125,8 @@ AudioMixerSnapshotController:
   m_Name: Snapshot
   m_AudioMixer: {fileID: 24100000}
   m_SnapshotID: 79830d2348699394896203498defca3f
-  m_FloatValues: {}
+  m_FloatValues:
+    3cbe17f86ef2c114595b6460c122ed3b: 5
   m_TransitionOverrides: {}
 --- !u!244 &5506649778760846390
 AudioMixerEffectController:
@@ -136,6 +139,48 @@ AudioMixerEffectController:
   m_EffectName: Attenuation
   m_MixLevel: dee2ad45e30da17489d501d2cfff88dd
   m_Parameters: []
+  m_SendTarget: {fileID: 0}
+  m_EnableWetMix: 0
+  m_Bypass: 0
+--- !u!244 &6751826590974240121
+AudioMixerEffectController:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_EffectID: ba5edc4002e77594691dec1ee8925d4b
+  m_EffectName: SFX Reverb
+  m_MixLevel: 41d825257c3dd344dae4ff9f07ea29f0
+  m_Parameters:
+  - m_ParameterName: Dry Level
+    m_GUID: c30dcb5016d37c44494ec37ac49cc00f
+  - m_ParameterName: Room
+    m_GUID: 238d2ffe47bce8d458491aa246fedec8
+  - m_ParameterName: Room HF
+    m_GUID: 1fce937511a37f24c85f52795df3b889
+  - m_ParameterName: Decay Time
+    m_GUID: 3cbe17f86ef2c114595b6460c122ed3b
+  - m_ParameterName: Decay HF Ratio
+    m_GUID: 33e844af62e12624c82522b26a040521
+  - m_ParameterName: Reflections
+    m_GUID: 0a2e0f0cfb339a947ae6b95f68a2599e
+  - m_ParameterName: Reflect Delay
+    m_GUID: b68ae48aad4781d458bec6126626bbd5
+  - m_ParameterName: Reverb
+    m_GUID: c45a0b1194d32cd4c8fc8e5fdd9afde9
+  - m_ParameterName: Reverb Delay
+    m_GUID: 72f8420fc9f916e468686dba1a87b9ae
+  - m_ParameterName: Diffusion
+    m_GUID: 52b51e71d166a814ba0ea5a17ccf00bf
+  - m_ParameterName: Density
+    m_GUID: 8308cb1c6e455724c8643ebf5e50cb19
+  - m_ParameterName: HF Reference
+    m_GUID: be91fce56eb079348b2e86ca72792f56
+  - m_ParameterName: Room LF
+    m_GUID: 49af81d83c5b91848866ddbd497e5693
+  - m_ParameterName: LF Reference
+    m_GUID: 405424e809160a7479b7cce76bb8140c
   m_SendTarget: {fileID: 0}
   m_EnableWetMix: 0
   m_Bypass: 0
@@ -173,6 +218,7 @@ AudioMixerGroupController:
   m_Send: 00000000000000000000000000000000
   m_Effects:
   - {fileID: 5506649778760846390}
+  - {fileID: 6751826590974240121}
   m_UserColorIndex: 0
   m_Mute: 0
   m_Solo: 0
