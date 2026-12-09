@@ -111,6 +111,9 @@ namespace Mason
             collision.collider.GetComponentInParent<ISpellTarget>()
                 ?.TakeSpellDamage(damage, ElementType.Fire, hitPos);
 
+            //environmental feedback
+            ZT_EnvironmentManager.Instance?.TriggerSpellCast("Fireball", hitPos);
+
             Destroy(gameObject);
         }
     }
