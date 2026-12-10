@@ -5,6 +5,7 @@ using System.Collections;
 using Mason;
 using System.Collections.Generic;
 using UnityEngine.XR;
+using Rowland;
 
 namespace Kyle
 {
@@ -199,6 +200,7 @@ namespace Kyle
                 if (playerController == null)
                     playerController = player.GetComponentInParent<CharacterController>();
             }
+            if (bossRenderer != null) bossRenderer.material.color = Color.grey;
         }
 
         private void Update()
@@ -561,7 +563,7 @@ namespace Kyle
                 if (HorizontalDistance(strikeCenter, player.position) <= meleeHitRadius)
                 {
                     PushPlayerBack(knockbackDistance * 0.6f);
-                    Debug.Log($"Boss {trigger} hit player for {meleeDamage}!");
+                    PlayerStats.Instance.changeHealth(-meleeDamage);
                 }
 
                 yield return new WaitForSeconds(0.8f);
@@ -585,6 +587,11 @@ namespace Kyle
             lastHitTime = Time.time;
             OnHealthChanged?.Invoke(currentHealth, maxHealth);
             OnElementHit?.Invoke(element, hitPoint);
+
+            if (PlayerStats.Instance.getPoints() < maxHealth - currentHealth) {
+                PlayerStats.Instance.setPoints((int)(maxHealth - currentHealth));
+                Debug.Log("added points");
+            }
 
             if (hitClip != null) audioSource.PlayOneShot(hitClip);
             if (hitParticlePrefab != null)
@@ -1032,7 +1039,7 @@ namespace Kyle
 
             if (value)
             {
-                if (bossRenderer != null) bossRenderer.material.color = cueColor;
+                // if (bossRenderer != null) bossRenderer.material.color = cueColor;
                 if (clip != null) audioSource.PlayOneShot(clip);
             }
         }
