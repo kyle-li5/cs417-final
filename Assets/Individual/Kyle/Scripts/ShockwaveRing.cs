@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using Rowland;
 
 namespace Kyle
 {
@@ -128,7 +129,7 @@ namespace Kyle
                 if (onHitCallback != null)
                     onHitCallback.Invoke(hitDamage);
                 else
-                    Debug.Log($"ShockwaveRing hit {target.name} for {hitDamage}!");
+                    PlayerStats.Instance.changeHealth(-hitDamage);
             }
         }
 

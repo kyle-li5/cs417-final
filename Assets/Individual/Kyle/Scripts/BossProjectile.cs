@@ -1,4 +1,5 @@
 using UnityEngine;
+using Rowland;
 
 namespace Kyle
 {
@@ -53,6 +54,7 @@ namespace Kyle
 
         private void OnTriggerEnter(Collider other)
         {
+            Debug.Log(other.tag);
             if (isDestroyed) return;
 
             if (other.GetComponentInParent<BossController>() != null ||
@@ -61,8 +63,7 @@ namespace Kyle
 
             if (other.CompareTag(playerTag))
             {
-                // Decoupled call so it compiles even before Rowland's PlayerHealth script is merged
-                other.SendMessageUpwards("TakeDamage", damageToPlayer, SendMessageOptions.DontRequireReceiver);
+                PlayerStats.Instance.changeHealth(-damageToPlayer);
                 Die(transform.position, playFeedback: true);
                 return;
             }

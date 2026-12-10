@@ -51,7 +51,7 @@ namespace Mason
                 Debug.Log($"{name} is locked.");
                 return;
             }
-
+            
             SpellDefinition definition = spells.Find(s => s.spellName == name);
             if (definition == null || definition.prefab == null)
             {
@@ -60,7 +60,11 @@ namespace Mason
             }
             Transform at = spawnPoint != null ? spawnPoint : controller;
             if (at == null) return;
-
+            if (PlayerStats.Instance.getMana() < 10) {
+                Debug.LogWarning($"Not enough mana");
+                return;
+            }
+            PlayerStats.Instance.changeMana(-10);
             GameObject spawned = Instantiate(definition.prefab, at.position, at.rotation);
             if (controller != null)
                 spawned.SendMessage("AttachToHand", controller, SendMessageOptions.DontRequireReceiver);

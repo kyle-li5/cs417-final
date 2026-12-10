@@ -67,9 +67,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Rowland.SpellDictionary
   entries:
-  - name: Warp
+  - name: Fireball
     unlocked: 1
     persistant: 1
+  - name: Teleport
+    unlocked: 0
+    persistant: 0
+  - name: Shockwave
+    unlocked: 0
+    persistant: 0
 --- !u!114 &1906785300722035928
 MonoBehaviour:
   m_ObjectHideFlags: 0
