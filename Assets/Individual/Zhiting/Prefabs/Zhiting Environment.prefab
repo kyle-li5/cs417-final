@@ -42744,9 +42744,9 @@ MonoBehaviour:
   xrOrigin: {fileID: 0}
   whiteVolume: {fileID: 7338276094388687268}
   disableOnEnding: []
-  startDelay: 6
-  duration: 60
-  riseHeight: 10
+  startDelay: 0
+  duration: 20
+  riseHeight: 4
   soundFadeStart: 0.8
   mixer: {fileID: 24100000, guid: 5789c77a5168dbd47831513a54db0b4c, type: 2}
   reverbParam: MusicReverb
