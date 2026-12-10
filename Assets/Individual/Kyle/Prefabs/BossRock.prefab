@@ -113,8 +113,8 @@ MonoBehaviour:
   scaleGrowthRate: 0
   damageToPlayer: 20
   playerTag: Player
-  destroyVfxPrefab: {fileID: 0}
-  destroyClip: {fileID: 0}
+  destroyVfxPrefab: {fileID: 1964623075780388502, guid: cfb0e3cdffd687049baf97d5bd123f41, type: 3}
+  destroyClip: {fileID: 8300000, guid: 9d86f875d5c2c624eaabcc57c2bc521d, type: 3}
 --- !u!135 &3934462712551860994
 SphereCollider:
   m_ObjectHideFlags: 0

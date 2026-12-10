@@ -434,6 +434,10 @@ PrefabInstance:
       value: 10
       objectReference: {fileID: 0}
     - target: {fileID: 3281416213616371120, guid: e1567f8d089e81e48ba2b7a437bb55b4, type: 3}
+      propertyPath: deadTime
+      value: 0.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3281416213616371120, guid: e1567f8d089e81e48ba2b7a437bb55b4, type: 3}
       propertyPath: buttonType
       value: 3
       objectReference: {fileID: 0}
@@ -991,6 +995,10 @@ PrefabInstance:
     - target: {fileID: 3281416213616371120, guid: e1567f8d089e81e48ba2b7a437bb55b4, type: 3}
       propertyPath: value
       value: 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 3281416213616371120, guid: e1567f8d089e81e48ba2b7a437bb55b4, type: 3}
+      propertyPath: deadTime
+      value: 0.1
       objectReference: {fileID: 0}
     - target: {fileID: 3281416213616371120, guid: e1567f8d089e81e48ba2b7a437bb55b4, type: 3}
       propertyPath: buttonType
