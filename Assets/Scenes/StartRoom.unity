@@ -828,6 +828,10 @@ PrefabInstance:
       propertyPath: points
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8553097517196584849, guid: baf058b26518b154c97806c1299589a6, type: 3}
+      propertyPath: startManaRegen
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
